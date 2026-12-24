@@ -1,0 +1,11 @@
+body{font-family:system-ui,sans-serif;max-width:52rem;margin:auto;padding:1rem}
+nav a{margin-right:1rem}
+textarea{display:block;width:100%;box-sizing:border-box;margin:.5rem 0}
+pre,code{white-space:pre-wrap;word-break:break-all}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+td,th{border:1px solid #ccc;padding:.4rem;text-align:left;vertical-align:top}
+.label{display:inline-block;padding:.2rem .6rem;border-radius:.3rem;font-weight:700}
+.Benign{background:#d7f2dc;color:#14521f}
+.SQLi,.XSS{background:#fbdada;color:#7a1212}
+.error{color:#b00020}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Kết quả</h1>
+<p class="label {{ label }}">{{ label }}</p>
+<p>{% if label == "Benign" %}Mô hình không phát hiện dấu hiệu tấn công.
+{% else %}Cảnh báo: đầu vào có dấu hiệu tấn công {{ label }}.{% endif %}</p>
+{% if confidence is not none %}
+<p>Độ tin cậy: {{ "%.1f"|format(confidence * 100) }}%</p>
+{% endif %}
+<pre>{{ payload }}</pre>
+<a href="/">Phân tích tiếp</a>
+{% endblock %}
