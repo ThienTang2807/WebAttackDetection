@@ -1,0 +1,295 @@
+{
+  "config": {
+    "run_at": "2026-12-24T22:50:11+07:00",
+    "predictor": "machine_learning.predict:predict",
+    "git_commit": null,
+    "cases_sha256": "f53c5e88a39bea8b43bc37bcd604ddd934738a064195d03dead62fb01db31577",
+    "model_files": {
+      "best_model.pkl": "a9803899539bcd07d84899eb40f18bf3cb6e4a451d47adab1c774e36314376f2",
+      "split_manifest.csv": "a657d056177903059ed49b135d3d3580e363f6d38d3a0cf3f20ff485e22fe6d1",
+      "training_metadata.json": "b15abf493acd47dd04de307cfef3093c027efa58176e83314b5369e3a5ac780a"
+    },
+    "python": "3.12.10",
+    "os": "Windows-11-10.0.26300-SP0"
+  },
+  "total": 942,
+  "accuracy": 0.8992,
+  "false_positive": 24,
+  "false_positive_rate": 0.0755,
+  "false_negative": 71,
+  "false_negative_rate": 0.1138,
+  "wrong_attack_type": 0,
+  "per_class": {
+    "Benign": {
+      "support": 318,
+      "precision": 0.8055,
+      "recall": 0.9245,
+      "f1": 0.8609
+    },
+    "SQLi": {
+      "support": 312,
+      "precision": 0.9416,
+      "recall": 0.7756,
+      "f1": 0.8506
+    },
+    "XSS": {
+      "support": 312,
+      "precision": 0.9719,
+      "recall": 0.9968,
+      "f1": 0.9842
+    }
+  },
+  "confusion_matrix": {
+    "Benign": {
+      "Benign": 294,
+      "SQLi": 15,
+      "XSS": 9
+    },
+    "SQLi": {
+      "Benign": 70,
+      "SQLi": 242,
+      "XSS": 0
+    },
+    "XSS": {
+      "Benign": 1,
+      "SQLi": 0,
+      "XSS": 311
+    }
+  },
+  "by_type": [
+    {
+      "label": "Benign",
+      "sample_type": "false_positive_corpus",
+      "total": 300,
+      "correct": 279
+    },
+    {
+      "label": "Benign",
+      "sample_type": "full_url",
+      "total": 2,
+      "correct": 1
+    },
+    {
+      "label": "Benign",
+      "sample_type": "json",
+      "total": 1,
+      "correct": 1
+    },
+    {
+      "label": "Benign",
+      "sample_type": "special_chars",
+      "total": 5,
+      "correct": 5
+    },
+    {
+      "label": "Benign",
+      "sample_type": "sql_keywords",
+      "total": 5,
+      "correct": 4
+    },
+    {
+      "label": "Benign",
+      "sample_type": "url_encoding",
+      "total": 1,
+      "correct": 1
+    },
+    {
+      "label": "Benign",
+      "sample_type": "web_keywords",
+      "total": 4,
+      "correct": 3
+    },
+    {
+      "label": "SQLi",
+      "sample_type": "boolean_based",
+      "total": 55,
+      "correct": 33
+    },
+    {
+      "label": "SQLi",
+      "sample_type": "case_variation",
+      "total": 1,
+      "correct": 1
+    },
+    {
+      "label": "SQLi",
+      "sample_type": "comment_truncation",
+      "total": 17,
+      "correct": 10
+    },
+    {
+      "label": "SQLi",
+      "sample_type": "double_url_encoding",
+      "total": 1,
+      "correct": 1
+    },
+    {
+      "label": "SQLi",
+      "sample_type": "error_based",
+      "total": 11,
+      "correct": 11
+    },
+    {
+      "label": "SQLi",
+      "sample_type": "full_url",
+      "total": 1,
+      "correct": 1
+    },
+    {
+      "label": "SQLi",
+      "sample_type": "inline_comment",
+      "total": 1,
+      "correct": 1
+    },
+    {
+      "label": "SQLi",
+      "sample_type": "mixed_evasion",
+      "total": 1,
+      "correct": 1
+    },
+    {
+      "label": "SQLi",
+      "sample_type": "operator_variation",
+      "total": 2,
+      "correct": 1
+    },
+    {
+      "label": "SQLi",
+      "sample_type": "order_by_injection",
+      "total": 1,
+      "correct": 1
+    },
+    {
+      "label": "SQLi",
+      "sample_type": "other",
+      "total": 55,
+      "correct": 28
+    },
+    {
+      "label": "SQLi",
+      "sample_type": "short_payload",
+      "total": 1,
+      "correct": 0
+    },
+    {
+      "label": "SQLi",
+      "sample_type": "stacked_queries",
+      "total": 54,
+      "correct": 42
+    },
+    {
+      "label": "SQLi",
+      "sample_type": "time_based",
+      "total": 55,
+      "correct": 55
+    },
+    {
+      "label": "SQLi",
+      "sample_type": "union_based",
+      "total": 54,
+      "correct": 54
+    },
+    {
+      "label": "SQLi",
+      "sample_type": "url_encoding",
+      "total": 1,
+      "correct": 1
+    },
+    {
+      "label": "SQLi",
+      "sample_type": "whitespace_variation",
+      "total": 1,
+      "correct": 1
+    },
+    {
+      "label": "XSS",
+      "sample_type": "attribute_breakout",
+      "total": 1,
+      "correct": 1
+    },
+    {
+      "label": "XSS",
+      "sample_type": "case_variation",
+      "total": 1,
+      "correct": 1
+    },
+    {
+      "label": "XSS",
+      "sample_type": "dom_fragment",
+      "total": 1,
+      "correct": 1
+    },
+    {
+      "label": "XSS",
+      "sample_type": "double_url_encoding",
+      "total": 1,
+      "correct": 1
+    },
+    {
+      "label": "XSS",
+      "sample_type": "event_handler",
+      "total": 77,
+      "correct": 77
+    },
+    {
+      "label": "XSS",
+      "sample_type": "full_url",
+      "total": 1,
+      "correct": 1
+    },
+    {
+      "label": "XSS",
+      "sample_type": "html_entity",
+      "total": 2,
+      "correct": 2
+    },
+    {
+      "label": "XSS",
+      "sample_type": "html_tag",
+      "total": 68,
+      "correct": 67
+    },
+    {
+      "label": "XSS",
+      "sample_type": "js_context",
+      "total": 4,
+      "correct": 4
+    },
+    {
+      "label": "XSS",
+      "sample_type": "js_escape",
+      "total": 1,
+      "correct": 1
+    },
+    {
+      "label": "XSS",
+      "sample_type": "markdown_link",
+      "total": 1,
+      "correct": 1
+    },
+    {
+      "label": "XSS",
+      "sample_type": "script_tag",
+      "total": 76,
+      "correct": 76
+    },
+    {
+      "label": "XSS",
+      "sample_type": "uncommon_tag",
+      "total": 1,
+      "correct": 1
+    },
+    {
+      "label": "XSS",
+      "sample_type": "uri_scheme",
+      "total": 76,
+      "correct": 76
+    },
+    {
+      "label": "XSS",
+      "sample_type": "url_encoding",
+      "total": 1,
+      "correct": 1
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+actual,Benign,SQLi,XSS
+Benign,2378,16,1
+SQLi,15,1485,0
+XSS,0,0,588

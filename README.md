@@ -1,16 +1,21 @@
 # Web Attack Detection (SQLi / XSS)
 
-Cần Python 3.10 trở lên.
+Cần Python 3.11 trở lên; môi trường đã kiểm thử: Python 3.12.10.
 
 ```bash
 python -m venv .venv
 .venv\Scripts\activate        # Windows (Linux: source .venv/bin/activate)
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 python app.py                  # http://127.0.0.1:5000
 python -m pytest testing/test_app.py
 ```
 
-Khi chưa có model, trang phân tích trả lỗi 503 "Model chưa được tích hợp".
+Đã có pipeline thật tại `machine_learning/models/best_model.pkl`, gồm TF-IDF ký tự,
+17 đặc trưng Văn Khánh và bộ phân loại. Backend tự gọi
+`machine_learning.predict.predict`, không cần sửa route.
+Hướng dẫn train, predict, đánh giá và bàn giao: [machine_learning/README.md](machine_learning/README.md).
+Kết quả thực nghiệm và hạn chế: [reports/ML_REPORT.md](reports/ML_REPORT.md).
+Nếu thiếu/hỏng model, API vẫn trả 503 thay vì giả lập kết quả.
 
 ## API
 `POST /api/analyze` với `{"payload": "xin chao"}` trả về
