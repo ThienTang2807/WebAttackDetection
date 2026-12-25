@@ -2,29 +2,22 @@
 
 ## Phạm vi kiểm thử
 
-`testing/test_soc.py` kiểm tra:
+`testing/test_soc.py` kiểm tra quy tắc ưu tiên, validate nhãn/confidence, ghi sự kiện và metadata, redaction, cảnh báo không chứa payload, thống kê từ schema cũ/mới, migration database cũ, chuyển trạng thái cảnh báo và lưu metadata qua route.
 
-- Quy tắc ưu tiên theo nhãn và confidence, cùng validate giá trị không hợp lệ.
-- Ghi sự kiện qua API database hiện tại, redaction và metadata trong application log.
-- Cảnh báo metadata-only và việc bỏ qua nhãn Benign.
-- Thống kê từ schema cũ, giữ trạng thái đã lưu nếu có, và đọc lịch sử vượt giới hạn mặc định 100 hàng.
-- Hành vi khi backend chưa có API cập nhật trạng thái và khi API đó khả dụng.
+`testing/test_app.py` kiểm tra API/giao diện với predictor giả. `testing/test_ml.py` kiểm tra model thật qua API/form của Flask test client, prediction từ tiến trình mới và các kiểm tra dữ liệu ML. `testing/feature_test.py` kiểm tra preprocessing và feature extraction.
 
-`testing/test_app.py` kiểm tra API/giao diện với predictor giả. Predictor giả chỉ kiểm tra luồng tích hợp, không đo chất lượng mô hình.
+## Kết quả lần kiểm tra hiện tại
 
-## Kết quả
+- `python -m pytest -q testing/test_app.py testing/test_soc.py`: **31 passed in 2.24s** với Python 3.12.10.
+- `python -m pytest -q`: **62 passed in 9.88s** với Python 3.12.10, pytest 8.4.2 và `scikit-learn==1.8.0` trong virtualenv tạm. Python cài sẵn thiếu scikit-learn; virtualenv chỉ dùng cho lần xác minh này.
 
-Lệnh dự kiến để chạy:
+Predictor thật được kiểm tra trong pytest, Flask test client, tiến trình mới và smoke test HTTP loopback trên `127.0.0.1` với database tạm. Ba ca Benign/SQLi/XSS đều trả HTTP 200 và nhãn mong đợi; không gửi request ra ngoài máy.
 
-```powershell
-python -m pytest testing/test_app.py testing/test_soc.py -q
-```
+## Kết quả và giới hạn
 
-Chưa chạy lệnh này sau khi bổ sung `testing/test_soc.py`; vì vậy chưa ghi số test passed. Biên bản trước trong checkout ghi 21 passed nhưng file test SOC khi đó không có trong workspace hiện tại, nên kết quả đó chưa được xác minh lại.
-
-## Giới hạn tích hợp
-
-- Backend hiện chỉ lưu payload, label và confidence; `event_id` chưa được trả về và metadata SOC chưa được lưu trong SQLite.
-- Backend chưa có `update_alert_status()`, nên test xác nhận `update_alert()` trả `False` rõ ràng khi thiếu API.
-- Test redaction chỉ kiểm tra một số trường dạng `key=value`, không chứng minh che được JSON hoặc mọi dữ liệu cá nhân.
-- Chưa có bằng chứng về độ chính xác model, benchmark Red Team, alert đến SIEM hoặc khả năng chịu tải.
+- Metadata `request_id`, `session_id`, `status`, `priority` và `alert_status` được lưu; migration database cũ và ID sự kiện được kiểm tra.
+- Quy tắc chuyển trạng thái `open → reviewed`, `open → resolved`, `reviewed → resolved` được kiểm tra; chuyển trạng thái sai và bản ghi Benign bị từ chối.
+- Cảnh báo chỉ ghi metadata, không ghi payload thô.
+- Chưa có route hoặc giao diện để người vận hành đổi trạng thái cảnh báo; hiện mới có API nội bộ database.
+- Redaction chỉ che một số trường dạng `key=value`; không chứng minh che được JSON hoặc mọi dữ liệu cá nhân.
+- Test không chứng minh alert đến SIEM, khả năng chịu tải hay độ chính xác ngoài các bộ dữ liệu đã kiểm tra.
