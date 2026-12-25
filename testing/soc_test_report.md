@@ -1,19 +1,30 @@
 # Biên bản kiểm thử chức năng SOC
 
-## Phạm vi
+## Phạm vi kiểm thử
 
-Các test trong `testing/test_soc.py` kiểm tra quy tắc ưu tiên, validate đầu vào, lưu metadata và redaction, metadata-only alert, chuyển trạng thái và thống kê. `testing/test_app.py` kiểm tra API/giao diện với predictor giả. Predictor giả chỉ kiểm tra luồng tích hợp, không đo chất lượng mô hình.
+`testing/test_soc.py` kiểm tra:
 
-## Kết quả lần chạy
+- Quy tắc ưu tiên theo nhãn và confidence, cùng validate giá trị không hợp lệ.
+- Ghi sự kiện qua API database hiện tại, redaction và metadata trong application log.
+- Cảnh báo metadata-only và việc bỏ qua nhãn Benign.
+- Thống kê từ schema cũ, giữ trạng thái đã lưu nếu có, và đọc lịch sử vượt giới hạn mặc định 100 hàng.
+- Hành vi khi backend chưa có API cập nhật trạng thái và khi API đó khả dụng.
 
-<!-- SOC_TEST_RESULTS:BEGIN -->
-Lệnh `python -m pytest testing/test_app.py testing/test_soc.py -q` hoàn tất với **21 passed in 0.69s**. Kết quả gồm test API/giao diện với predictor giả và test SOC; không đo độ chính xác model. Môi trường chạy: Python 3.12 trên Windows, thời gian do pytest báo.
-<!-- SOC_TEST_RESULTS:END -->
+`testing/test_app.py` kiểm tra API/giao diện với predictor giả. Predictor giả chỉ kiểm tra luồng tích hợp, không đo chất lượng mô hình.
 
-## Bằng chứng và giới hạn
+## Kết quả
 
-- Kiểm thử SQLite dùng database tạm trong thư mục pytest.
-- Test redaction chỉ xác nhận một số trường ở dạng `key=value`; không chứng minh che được JSON hoặc mọi dữ liệu cá nhân.
-- Test alert xác nhận payload không xuất hiện trong Python warning log.
-- Test API dùng predictor giả. Chưa có bằng chứng về độ chính xác của model, benchmark 942 ca red team, alert đến SIEM hoặc khả năng chịu tải.
-- Kết quả trên đây chỉ được cập nhật sau khi lệnh pytest chạy xong; không điền số liệu dự kiến.
+Lệnh dự kiến để chạy:
+
+```powershell
+python -m pytest testing/test_app.py testing/test_soc.py -q
+```
+
+Chưa chạy lệnh này sau khi bổ sung `testing/test_soc.py`; vì vậy chưa ghi số test passed. Biên bản trước trong checkout ghi 21 passed nhưng file test SOC khi đó không có trong workspace hiện tại, nên kết quả đó chưa được xác minh lại.
+
+## Giới hạn tích hợp
+
+- Backend hiện chỉ lưu payload, label và confidence; `event_id` chưa được trả về và metadata SOC chưa được lưu trong SQLite.
+- Backend chưa có `update_alert_status()`, nên test xác nhận `update_alert()` trả `False` rõ ràng khi thiếu API.
+- Test redaction chỉ kiểm tra một số trường dạng `key=value`, không chứng minh che được JSON hoặc mọi dữ liệu cá nhân.
+- Chưa có bằng chứng về độ chính xác model, benchmark Red Team, alert đến SIEM hoặc khả năng chịu tải.
