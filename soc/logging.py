@@ -30,8 +30,15 @@ def record_analysis(database_path: str, payload: str, label: str,
 
 def update_alert(database_path: str, event_id: int,
                  new_status: str) -> bool:
-    """Record the supported alert workflow transition."""
-    changed = database.update_alert_status(database_path, event_id, new_status)
+    """Update alert state when the backend exposes the required API."""
+    updater = getattr(database, "update_alert_status", None)
+    if not callable(updater):
+        logger.warning(
+            "SOC_ALERT_STATUS_UNAVAILABLE event_id=%s; "
+            "backend.update_alert_status is not implemented",
+            event_id)
+        return False
+    changed = updater(database_path, event_id, new_status)
     if changed:
         logger.info("SOC_ALERT_STATUS id=%s status=%s", event_id, new_status)
     return changed
