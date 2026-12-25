@@ -1,0 +1,23 @@
+[
+  {
+    "payload": "xin chao",
+    "expected": "Benign",
+    "http_status": 200,
+    "confidence": 1.0,
+    "label": "Benign"
+  },
+  {
+    "payload": "' OR 1=1--",
+    "expected": "SQLi",
+    "http_status": 200,
+    "confidence": 0.995,
+    "label": "SQLi"
+  },
+  {
+    "payload": "<script>alert(1)</script>",
+    "expected": "XSS",
+    "http_status": 200,
+    "confidence": 1.0,
+    "label": "XSS"
+  }
+]

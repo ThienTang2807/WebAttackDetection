@@ -1,0 +1,16 @@
+{
+  "model_sha256": "a9803899539bcd07d84899eb40f18bf3cb6e4a451d47adab1c774e36314376f2",
+  "pytest": "44 passed",
+  "pip_check": "No broken requirements found",
+  "browser_form": {
+    "Benign": "passed",
+    "SQLi": "passed",
+    "XSS": "passed"
+  },
+  "http_api_results": "api_smoke_results.json",
+  "redteam_training_overlap": {
+    "payloads": 0,
+    "variant_groups": 0
+  },
+  "fresh_process_inference": "passed"
+}

@@ -1,0 +1,20 @@
+{
+  "selected_model": "Extra Trees",
+  "model_sha256": "a9803899539bcd07d84899eb40f18bf3cb6e4a451d47adab1c774e36314376f2",
+  "selection_rule": "0.5*macro_f1 + 0.2*recall_sqli + 0.2*recall_xss + 0.1*(1-benign_fpr); validation only",
+  "validation": {
+    "macro_f1": 0.9927272859605281,
+    "recall_sqli": 0.988,
+    "recall_xss": 0.989778534923339,
+    "benign_fpr": 0.004173622704507512,
+    "accuracy": 0.9924157929957618,
+    "selection_score": 0.9915019876944811
+  },
+  "test": {
+    "macro_f1": 0.9940457057289568,
+    "recall_sqli": 0.99,
+    "recall_xss": 1.0,
+    "benign_fpr": 0.007098121085594989,
+    "accuracy": 0.9928619228195404
+  }
+}

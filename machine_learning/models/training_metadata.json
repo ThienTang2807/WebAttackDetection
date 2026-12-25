@@ -1,0 +1,126 @@
+{
+  "trained_at": "2026-12-24T15:48:02.506379+00:00",
+  "seed": 2026,
+  "selected_model": "Extra Trees",
+  "selection_rule": "0.5*macro_f1 + 0.2*recall_sqli + 0.2*recall_xss + 0.1*(1-benign_fpr); validation only",
+  "fit_split": "train only; validation selects model; test untouched",
+  "augmentation": "URL quote + quote_plus, training rows only",
+  "fit_rows": 33954,
+  "raw_sha256": {
+    "benign_payloads.csv": "10bb9e83501fc598313a6b52280306df4b35c7d569625e5bf21486ed79c30459",
+    "sqli_payloads.csv": "64517e1bfd9bb65b2ed71ea73a5df21bd9eea10d86cad2c0908300d925d682d4",
+    "xss_payloads.csv": "fd0323b12114e68370f002f96bf758e60baed3912da739e978af268260a2e8e6"
+  },
+  "model_sha256": "a9803899539bcd07d84899eb40f18bf3cb6e4a451d47adab1c774e36314376f2",
+  "manifest_sha256": "a657d056177903059ed49b135d3d3580e363f6d38d3a0cf3f20ff485e22fe6d1",
+  "feature_names": [
+    "length",
+    "num_tokens",
+    "digit_ratio",
+    "upper_ratio",
+    "special_ratio",
+    "quote_count",
+    "paren_count",
+    "comment_count",
+    "semicolon_count",
+    "has_html_tag",
+    "has_tautology",
+    "has_js_scheme",
+    "sql_keyword_hits",
+    "xss_keyword_hits",
+    "pct_encoded_count",
+    "html_entity_count",
+    "decode_rounds"
+  ],
+  "python": "3.12.10",
+  "versions": {
+    "scikit-learn": "1.8.0",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "2.3.3",
+    "joblib": "1.6.0",
+    "matplotlib": "3.11.2",
+    "Flask": "3.1.3"
+  },
+  "splits": {
+    "train": {
+      "rows": 13448,
+      "groups": 4083,
+      "class_counts": {
+        "Benign": 7187,
+        "SQLi": 4500,
+        "XSS": 1761
+      }
+    },
+    "validation": {
+      "rows": 4483,
+      "groups": 1360,
+      "class_counts": {
+        "Benign": 2396,
+        "SQLi": 1500,
+        "XSS": 587
+      }
+    },
+    "test": {
+      "rows": 4483,
+      "groups": 1359,
+      "class_counts": {
+        "Benign": 2395,
+        "SQLi": 1500,
+        "XSS": 588
+      }
+    }
+  },
+  "validation_comparison": [
+    {
+      "model": "Logistic Regression",
+      "macro_f1": 0.9768010458961295,
+      "recall_sqli": 0.9833333333333333,
+      "recall_xss": 0.9863713798977853,
+      "benign_fpr": 0.024207011686143573,
+      "accuracy": 0.9797010930180683,
+      "selection_score": 0.979920764425674,
+      "fit_seconds": 5.518
+    },
+    {
+      "model": "Random Forest",
+      "macro_f1": 0.9920044043568174,
+      "recall_sqli": 0.9866666666666667,
+      "recall_xss": 0.989778534923339,
+      "benign_fpr": 0.005008347245409015,
+      "accuracy": 0.9915235333482043,
+      "selection_score": 0.990790407771869,
+      "fit_seconds": 40.604
+    },
+    {
+      "model": "Extra Trees",
+      "macro_f1": 0.9927272859605281,
+      "recall_sqli": 0.988,
+      "recall_xss": 0.989778534923339,
+      "benign_fpr": 0.004173622704507512,
+      "accuracy": 0.9924157929957618,
+      "selection_score": 0.9915019876944811,
+      "fit_seconds": 60.823
+    },
+    {
+      "model": "Complement Naive Bayes",
+      "macro_f1": 0.9155161995806255,
+      "recall_sqli": 0.9833333333333333,
+      "recall_xss": 0.9965928449744463,
+      "benign_fpr": 0.1515025041736227,
+      "accuracy": 0.9130046843631496,
+      "selection_score": 0.9385930850345063,
+      "fit_seconds": 0.18
+    },
+    {
+      "model": "Calibrated Linear SVM",
+      "macro_f1": 0.9793213566798472,
+      "recall_sqli": 0.9773333333333334,
+      "recall_xss": 0.9761499148211243,
+      "benign_fpr": 0.010851419031719533,
+      "accuracy": 0.9834931965201874,
+      "selection_score": 0.9792721860676432,
+      "fit_seconds": 83.835
+    }
+  ]
+}
