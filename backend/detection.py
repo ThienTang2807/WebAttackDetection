@@ -46,12 +46,15 @@ def analyze(payload: str) -> dict[str, Any]:
     return {"label": label, "confidence": confidence}
 
 
-def alert(payload: str, label: str, confidence: float | None) -> None:
+def alert(payload: str, label: str, confidence: float | None,
+          event_id: int | None = None, request_id: str = "",
+          session_id: str = "") -> None:
     """Gửi cảnh báo; lỗi SOC không được làm hỏng kết quả phân tích."""
     send = _load("soc.alert", "send_alert")
     if send is None or label == "Benign":
         return
     try:
-        send(payload, label, confidence)
+        send(payload, label, confidence, event_id=event_id,
+             request_id=request_id, session_id=session_id)
     except Exception:
         logger.exception("Lỗi gửi cảnh báo")

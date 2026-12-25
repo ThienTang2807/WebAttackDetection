@@ -8,7 +8,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from backend import database  # noqa: E402
+from app import create_app  # noqa: E402
+from backend import database, detection  # noqa: E402
 from soc.alert import send_alert  # noqa: E402
 from soc.event_analysis import analyze_history, classify_alert, summarize_events  # noqa: E402
 from soc.logging import record_analysis, update_alert  # noqa: E402
@@ -57,7 +58,9 @@ def test_record_analysis_uses_current_database_api_and_redacts(
         request_id="request-1", session_id="session-1")
 
     row = database.history(database_path, limit=1)[0]
-    assert result["event_id"] is None  # save() currently returns no ID.
+    assert result["event_id"] == row["id"]
+    assert row["request_id"] == "request-1"
+    assert row["alert_status"] == "open"
     assert result["priority"] == "HIGH"
     assert row["label"] == "SQLi"
     assert "password=[REDACTED]" in row["payload"]
@@ -132,8 +135,9 @@ def test_analyze_history_reads_more_than_default_history_limit(database_path):
 
 
 def test_update_alert_returns_false_when_backend_api_is_missing(
-    database_path, caplog
+    database_path, caplog, monkeypatch
 ):
+    monkeypatch.delattr(database, "update_alert_status")
     caplog.set_level(logging.WARNING, logger="soc.logging")
     assert update_alert(database_path, event_id=5, new_status="reviewed") is False
     assert "SOC_ALERT_STATUS_UNAVAILABLE" in caplog.text
@@ -151,3 +155,34 @@ def test_update_alert_uses_backend_api_when_available(
     monkeypatch.setattr(database, "update_alert_status", updater, raising=False)
     assert update_alert(database_path, event_id=7, new_status="reviewed") is True
     assert calls == [(database_path, 7, "reviewed")]
+
+
+def test_alert_status_transitions(database_path):
+    event_id = database.save(database_path, "x", "SQLi", 0.9)
+    assert update_alert(database_path, event_id, "reviewed")
+    assert update_alert(database_path, event_id, "resolved")
+    assert not update_alert(database_path, event_id, "reviewed")
+    benign = database.save(database_path, "y", "Benign", 0.9)
+    assert not update_alert(database_path, benign, "resolved")
+
+
+def test_old_database_is_migrated(tmp_path):
+    path = str(tmp_path / "old.db")
+    with sqlite3.connect(path) as conn:
+        conn.execute(database.SCHEMA)
+        conn.execute("INSERT INTO analysis_history (payload, label, "
+                     "confidence) VALUES ('a', 'XSS', 0.9)")
+    database.init_db(path)
+    assert database.history(path)[0]["priority"] == "HIGH"
+    assert database.update_alert_status(path, 1, "reviewed")
+
+
+def test_route_stores_soc_metadata(tmp_path, monkeypatch):
+    monkeypatch.setattr(detection, "analyze",
+                        lambda p: {"label": "XSS", "confidence": 0.9})
+    path = str(tmp_path / "app.db")
+    client = create_app({"DATABASE": path}).test_client()
+    assert client.post("/api/analyze", json={"payload": "a"}).status_code == 200
+    row = database.history(path)[0]
+    assert row["request_id"] and row["session_id"]
+    assert row["priority"] == "HIGH"

@@ -2,12 +2,14 @@
 import logging
 import secrets
 import sqlite3
+import uuid
 from typing import Any
 
 from flask import (Blueprint, abort, current_app, jsonify, render_template,
                    request, session)
 
 from backend import database, detection
+from soc.logging import record_analysis
 
 bp = Blueprint("main", __name__)
 logger = logging.getLogger(__name__)
@@ -29,11 +31,18 @@ def validate(value: Any) -> str:
 
 def process(payload: str) -> dict[str, Any]:
     result = detection.analyze(payload)
+    request_id = uuid.uuid4().hex
+    session_id = session.setdefault("sid", uuid.uuid4().hex)
+    event_id = None
     try:
-        database.save(current_app.config["DATABASE"], payload, **result)
+        event_id = record_analysis(
+            current_app.config["DATABASE"], payload,
+            request_id=request_id, session_id=session_id,
+            **result)["event_id"]
     except sqlite3.Error:
         logger.exception("Không lưu được lịch sử")
-    detection.alert(database.redact(payload), **result)
+    detection.alert(database.redact(payload), **result, event_id=event_id,
+                    request_id=request_id, session_id=session_id)
     return result
 
 
