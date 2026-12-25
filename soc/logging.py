@@ -11,15 +11,20 @@ logger = std_logging.getLogger(__name__)
 def record_analysis(database_path: str, payload: str, label: str,
                     confidence: float | None, request_id: str,
                     session_id: str) -> dict[str, Any]:
-    """Redact rồi lưu một sự kiện; không ghi payload thô vào log ứng dụng."""
+    """Save through the current database API without logging the raw payload.
+
+    The current backend.database.save API stores only payload, label, and
+    confidence, and does not return an event ID. Correlation and alert fields
+    therefore cannot be persisted by this function until the database API is
+    extended.
+    """
     decision = classify_alert(label, confidence)
-    event_id = database.save(
-        database_path, payload, label, confidence,
-        request_id=request_id, session_id=session_id,
-        status="completed", priority=decision["priority"],
-        alert_status=decision["alert_status"])
-    logger.info("SOC_EVENT id=%s label=%s priority=%s status=completed",
-                event_id, label, decision["priority"])
+    database.save(database_path, payload, label, confidence)
+    logger.info(
+        "SOC_EVENT request_id=%s session_id=%s label=%s priority=%s "
+        "status=completed",
+        request_id, session_id, label, decision["priority"])
+    event_id = None
     return {"event_id": event_id, **decision}
 
 
