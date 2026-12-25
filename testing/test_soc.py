@@ -60,6 +60,9 @@ def test_record_analysis_uses_current_database_api_and_redacts(
     row = database.history(database_path, limit=1)[0]
     assert result["event_id"] == row["id"]
     assert row["request_id"] == "request-1"
+    assert row["session_id"] == "session-1"
+    assert row["status"] == "completed"
+    assert row["priority"] == "HIGH"
     assert row["alert_status"] == "open"
     assert result["priority"] == "HIGH"
     assert row["label"] == "SQLi"
