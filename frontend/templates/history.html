@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Lịch sử và thống kê</h1>
+<p>{% for name, count in stats.items() %}
+<span class="label {{ name }}">{{ name }}: {{ count }}</span>
+{% endfor %}</p>
+<div class="scroll"><table>
+  <tr><th>Thời gian (UTC)</th><th>Payload</th><th>Nhãn</th><th>Tin cậy</th><th>Mức độ</th><th>Rủi ro</th><th>Hành động</th><th>IP nguồn</th><th>Trạng thái</th></tr>
+  {% for r in rows %}
+  <tr><td>{{ r.created_at }}</td><td><code>{{ r.payload }}</code></td>
+    <td>{{ r.label }}</td>
+    <td>{{ "%.1f%%"|format(r.confidence * 100)
+           if r.confidence is not none else "-" }}</td>
+    <td>{{ r.severity or "-" }}</td><td>{{ r.risk_score if r.risk_score is not none else "-" }}</td>
+    <td>{{ r.action or "-" }}</td><td>{{ r.src_ip or "-" }}</td><td>{{ r.alert_status }}</td></tr>
+  {% else %}
+  <tr><td colspan="9">Chưa có dữ liệu.</td></tr>
+  {% endfor %}
+</table></div>
+{% endblock %}

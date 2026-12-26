@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Kết quả</h1>
+<p class="label {{ r.label }}">{{ r.label }} · {{ r.action }}</p>
+<p>Mức độ: <b>{{ r.severity }}</b> · Điểm rủi ro: <b>{{ r.risk_score }}/100</b> · Nguồn: {{ r.detection_source }}</p>
+{% if r.confidence is not none %}<p>Độ tin cậy: {{ "%.1f"|format(r.confidence * 100) }}%</p>{% endif %}
+<p>Kỹ thuật: {{ r.matched_techniques|join(", ") or "-" }}</p>
+<p>Độ sâu mã hóa: {{ r.obfuscation_depth }} {{ r.decoding_layers|join(" → ") }}</p>
+<h2>Payload sau chuẩn hóa (tô vàng: bằng chứng)</h2>
+<pre>{% for text, hot in segments %}{% if hot %}<mark>{{ text }}</mark>{% else %}{{ text }}{% endif %}{% endfor %}</pre>
+<h2>Đầu vào gốc</h2>
+<pre>{{ payload }}</pre>
+{% if r.feature_contributions %}
+<h2>Đặc trưng ảnh hưởng</h2>
+<table><tr><th>Đặc trưng</th><th>Đóng góp vào P(tấn công)</th></tr>
+{% for f in r.feature_contributions %}<tr><td>{{ f.feature }}</td><td>{{ "%+.3f"|format(f.contribution) }}</td></tr>{% endfor %}
+</table>{% endif %}
+<p>Phát hiện: {{ r.inference_time_ms }} ms · Giải thích: {{ r.explanation_time_ms }} ms</p>
+<a href="/">Phân tích tiếp</a>
+{% endblock %}

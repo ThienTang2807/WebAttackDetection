@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf" content="{{ csrf }}">
+  <title>AI-WAF Mini-SOC</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='soc.css') }}">
+</head>
+<body>
+<header><h1>AI-WAF Mini-SOC</h1>
+  <nav><button data-tab="play" aria-pressed="true">Playground</button><button data-tab="soc">Giám sát SOC</button><button data-tab="shop">Trang mục tiêu</button></nav>
+</header>
+<div id="toast" role="alert" hidden></div>
+<main>
+<section id="play">
+  <div class="row"><select id="sample"></select><input id="ip" value="203.0.113.10" aria-label="IP nguồn giả lập"><button id="run">Phân tích</button></div>
+  <textarea id="payload" rows="4" maxlength="4096" aria-label="Payload"></textarea>
+  <div id="result" hidden>
+    <p id="verdict"></p><p id="meta"></p>
+    <h2>Các bước giải mã</h2><ol id="trace"></ol>
+    <h2>Bằng chứng trên chuỗi đã chuẩn hóa</h2><pre id="evidence"></pre>
+  </div>
+</section>
+<section id="soc" hidden>
+  <p id="kpi"></p>
+  <div class="grid"><div><canvas id="timeline"></canvas></div><div><canvas id="classes"></canvas></div><div><canvas id="ips"></canvas></div></div>
+  <div class="row"><select id="sev" aria-label="Lọc mức độ"><option value="">Mọi mức độ</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select>
+    <button id="csv">Xuất CSV</button><button id="json">Xuất JSON</button><small>500 sự kiện gần nhất, làm mới mỗi 3 giây</small></div>
+  <div class="scroll"><table><thead><tr><th>Thời gian (UTC)</th><th>IP nguồn</th><th>Endpoint</th><th>Loại</th><th>Mức độ</th><th>Rủi ro</th><th>Hành động</th><th>Payload</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<section id="shop" hidden>
+  <p>Cửa hàng giả lập. Mọi ô nhập đều đi qua AI-WAF.</p>
+  <div class="row"><input id="q" placeholder="Tìm sản phẩm" aria-label="Tìm sản phẩm"><button id="search">Tìm kiếm</button></div>
+  <div class="row"><input id="user" placeholder="Tài khoản"><input id="pass" type="password" placeholder="Mật khẩu"><button id="signin">Đăng nhập</button></div>
+  <p id="shopout" aria-live="polite"></p>
+</section>
+</main>
+<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
+<script src="{{ url_for('static', filename='soc.js') }}"></script>
+</body>
+</html>

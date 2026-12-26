@@ -1,0 +1,296 @@
+{
+  "config": {
+    "run_at": "2026-12-26T03:20:46+00:00",
+    "predictor": "machine_learning.predict:predict",
+    "git_commit": null,
+    "cases_sha256": "f53c5e88a39bea8b43bc37bcd604ddd934738a064195d03dead62fb01db31577",
+    "model_files": {
+      "best_model.pkl": "a69254931dc9ea61cac89677dea9f71ceb95d6f593f3c0b06d7ecf74d840aa33",
+      "engine_config.json": "d2cfc79c49b32a243c52ba441d5826fdd5f75eebfadb09413e1d901f56548550",
+      "split_manifest.csv": "b8b9a92b48ec97f6fbd1128ef75cc55153e26c090008fc0b6dcf9d8b80da2b04",
+      "training_metadata.json": "f3c33baa9291a6aa110db2c5e72b194f55f2a4722c6b9f31df1bf860d45557b8"
+    },
+    "python": "3.12.3",
+    "os": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39"
+  },
+  "total": 942,
+  "accuracy": 0.9108,
+  "false_positive": 27,
+  "false_positive_rate": 0.0849,
+  "false_negative": 57,
+  "false_negative_rate": 0.0913,
+  "wrong_attack_type": 0,
+  "per_class": {
+    "Benign": {
+      "support": 318,
+      "precision": 0.8362,
+      "recall": 0.9151,
+      "f1": 0.8739
+    },
+    "SQLi": {
+      "support": 312,
+      "precision": 0.9309,
+      "recall": 0.8205,
+      "f1": 0.8722
+    },
+    "XSS": {
+      "support": 312,
+      "precision": 0.9749,
+      "recall": 0.9968,
+      "f1": 0.9857
+    }
+  },
+  "confusion_matrix": {
+    "Benign": {
+      "Benign": 291,
+      "SQLi": 19,
+      "XSS": 8
+    },
+    "SQLi": {
+      "Benign": 56,
+      "SQLi": 256,
+      "XSS": 0
+    },
+    "XSS": {
+      "Benign": 1,
+      "SQLi": 0,
+      "XSS": 311
+    }
+  },
+  "by_type": [
+    {
+      "label": "Benign",
+      "sample_type": "false_positive_corpus",
+      "total": 300,
+      "correct": 275
+    },
+    {
+      "label": "Benign",
+      "sample_type": "full_url",
+      "total": 2,
+      "correct": 1
+    },
+    {
+      "label": "Benign",
+      "sample_type": "json",
+      "total": 1,
+      "correct": 1
+    },
+    {
+      "label": "Benign",
+      "sample_type": "special_chars",
+      "total": 5,
+      "correct": 5
+    },
+    {
+      "label": "Benign",
+      "sample_type": "sql_keywords",
+      "total": 5,
+      "correct": 5
+    },
+    {
+      "label": "Benign",
+      "sample_type": "url_encoding",
+      "total": 1,
+      "correct": 1
+    },
+    {
+      "label": "Benign",
+      "sample_type": "web_keywords",
+      "total": 4,
+      "correct": 3
+    },
+    {
+      "label": "SQLi",
+      "sample_type": "boolean_based",
+      "total": 55,
+      "correct": 36
+    },
+    {
+      "label": "SQLi",
+      "sample_type": "case_variation",
+      "total": 1,
+      "correct": 1
+    },
+    {
+      "label": "SQLi",
+      "sample_type": "comment_truncation",
+      "total": 17,
+      "correct": 11
+    },
+    {
+      "label": "SQLi",
+      "sample_type": "double_url_encoding",
+      "total": 1,
+      "correct": 1
+    },
+    {
+      "label": "SQLi",
+      "sample_type": "error_based",
+      "total": 11,
+      "correct": 11
+    },
+    {
+      "label": "SQLi",
+      "sample_type": "full_url",
+      "total": 1,
+      "correct": 1
+    },
+    {
+      "label": "SQLi",
+      "sample_type": "inline_comment",
+      "total": 1,
+      "correct": 1
+    },
+    {
+      "label": "SQLi",
+      "sample_type": "mixed_evasion",
+      "total": 1,
+      "correct": 1
+    },
+    {
+      "label": "SQLi",
+      "sample_type": "operator_variation",
+      "total": 2,
+      "correct": 1
+    },
+    {
+      "label": "SQLi",
+      "sample_type": "order_by_injection",
+      "total": 1,
+      "correct": 0
+    },
+    {
+      "label": "SQLi",
+      "sample_type": "other",
+      "total": 55,
+      "correct": 35
+    },
+    {
+      "label": "SQLi",
+      "sample_type": "short_payload",
+      "total": 1,
+      "correct": 0
+    },
+    {
+      "label": "SQLi",
+      "sample_type": "stacked_queries",
+      "total": 54,
+      "correct": 46
+    },
+    {
+      "label": "SQLi",
+      "sample_type": "time_based",
+      "total": 55,
+      "correct": 55
+    },
+    {
+      "label": "SQLi",
+      "sample_type": "union_based",
+      "total": 54,
+      "correct": 54
+    },
+    {
+      "label": "SQLi",
+      "sample_type": "url_encoding",
+      "total": 1,
+      "correct": 1
+    },
+    {
+      "label": "SQLi",
+      "sample_type": "whitespace_variation",
+      "total": 1,
+      "correct": 1
+    },
+    {
+      "label": "XSS",
+      "sample_type": "attribute_breakout",
+      "total": 1,
+      "correct": 1
+    },
+    {
+      "label": "XSS",
+      "sample_type": "case_variation",
+      "total": 1,
+      "correct": 1
+    },
+    {
+      "label": "XSS",
+      "sample_type": "dom_fragment",
+      "total": 1,
+      "correct": 1
+    },
+    {
+      "label": "XSS",
+      "sample_type": "double_url_encoding",
+      "total": 1,
+      "correct": 1
+    },
+    {
+      "label": "XSS",
+      "sample_type": "event_handler",
+      "total": 77,
+      "correct": 77
+    },
+    {
+      "label": "XSS",
+      "sample_type": "full_url",
+      "total": 1,
+      "correct": 1
+    },
+    {
+      "label": "XSS",
+      "sample_type": "html_entity",
+      "total": 2,
+      "correct": 2
+    },
+    {
+      "label": "XSS",
+      "sample_type": "html_tag",
+      "total": 68,
+      "correct": 67
+    },
+    {
+      "label": "XSS",
+      "sample_type": "js_context",
+      "total": 4,
+      "correct": 4
+    },
+    {
+      "label": "XSS",
+      "sample_type": "js_escape",
+      "total": 1,
+      "correct": 1
+    },
+    {
+      "label": "XSS",
+      "sample_type": "markdown_link",
+      "total": 1,
+      "correct": 1
+    },
+    {
+      "label": "XSS",
+      "sample_type": "script_tag",
+      "total": 76,
+      "correct": 76
+    },
+    {
+      "label": "XSS",
+      "sample_type": "uncommon_tag",
+      "total": 1,
+      "correct": 1
+    },
+    {
+      "label": "XSS",
+      "sample_type": "uri_scheme",
+      "total": 76,
+      "correct": 76
+    },
+    {
+      "label": "XSS",
+      "sample_type": "url_encoding",
+      "total": 1,
+      "correct": 1
+    }
+  ]
+}

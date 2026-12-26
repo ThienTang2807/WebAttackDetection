@@ -1,0 +1,20 @@
+{
+  "selected_model": "Stacking (LR+ET+CNB)",
+  "model_sha256": "a69254931dc9ea61cac89677dea9f71ceb95d6f593f3c0b06d7ecf74d840aa33",
+  "selection_rule": "0.5*macro_f1 + 0.2*recall_sqli + 0.2*recall_xss + 0.1*(1-benign_fpr); validation only; within 0.002 of best counts as tie, lowest latency wins",
+  "validation": {
+    "macro_f1": 0.9941608140999801,
+    "recall_sqli": 0.986,
+    "recall_xss": 0.9914821124361158,
+    "benign_fpr": 0.00041736227045075126,
+    "accuracy": 0.9939772473789873,
+    "selection_score": 0.9925350933101681
+  },
+  "test": {
+    "macro_f1": 0.9965687010660508,
+    "recall_sqli": 0.9886666666666667,
+    "recall_xss": 1.0,
+    "benign_fpr": 0.0004175365344467641,
+    "accuracy": 0.9959848315859915
+  }
+}

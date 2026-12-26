@@ -1,0 +1,156 @@
+{
+  "trained_at": "2026-12-26T03:19:46.516141+00:00",
+  "seed": 2026,
+  "selected_model": "Stacking (LR+ET+CNB)",
+  "selection_rule": "0.5*macro_f1 + 0.2*recall_sqli + 0.2*recall_xss + 0.1*(1-benign_fpr); validation only; within 0.002 of best counts as tie, lowest latency wins",
+  "fit_split": "train only; validation selects model; test untouched",
+  "augmentation": "URL, form, double-URL, Base64, HTML entity, unicode escape, SQL comment; training rows only",
+  "fit_rows": 45278,
+  "raw_sha256": {
+    "benign_payloads.csv": "10bb9e83501fc598313a6b52280306df4b35c7d569625e5bf21486ed79c30459",
+    "sqli_payloads.csv": "64517e1bfd9bb65b2ed71ea73a5df21bd9eea10d86cad2c0908300d925d682d4",
+    "xss_payloads.csv": "fd0323b12114e68370f002f96bf758e60baed3912da739e978af268260a2e8e6"
+  },
+  "model_sha256": "a69254931dc9ea61cac89677dea9f71ceb95d6f593f3c0b06d7ecf74d840aa33",
+  "manifest_sha256": "b8b9a92b48ec97f6fbd1128ef75cc55153e26c090008fc0b6dcf9d8b80da2b04",
+  "feature_names": [
+    "length",
+    "num_tokens",
+    "digit_ratio",
+    "upper_ratio",
+    "special_ratio",
+    "quote_count",
+    "paren_count",
+    "comment_count",
+    "semicolon_count",
+    "has_html_tag",
+    "has_tautology",
+    "has_js_scheme",
+    "sql_keyword_hits",
+    "xss_keyword_hits",
+    "pct_encoded_count",
+    "html_entity_count",
+    "obfuscation_depth",
+    "base64_layers",
+    "escape_count",
+    "inline_comment_count"
+  ],
+  "python": "3.12.3",
+  "versions": {
+    "scikit-learn": "1.8.0",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "2.3.3",
+    "joblib": "1.6.0",
+    "matplotlib": "3.11.2",
+    "Flask": "3.1.3"
+  },
+  "splits": {
+    "train": {
+      "rows": 13448,
+      "groups": 4083,
+      "class_counts": {
+        "Benign": 7187,
+        "SQLi": 4500,
+        "XSS": 1761
+      }
+    },
+    "validation": {
+      "rows": 4483,
+      "groups": 1360,
+      "class_counts": {
+        "Benign": 2396,
+        "SQLi": 1500,
+        "XSS": 587
+      }
+    },
+    "test": {
+      "rows": 4483,
+      "groups": 1359,
+      "class_counts": {
+        "Benign": 2395,
+        "SQLi": 1500,
+        "XSS": 588
+      }
+    }
+  },
+  "validation_comparison": [
+    {
+      "model": "Logistic Regression",
+      "macro_f1": 0.9830541180599872,
+      "recall_sqli": 0.9826666666666667,
+      "recall_xss": 0.9880749574105622,
+      "benign_fpr": 0.011268781302170284,
+      "accuracy": 0.9866161052866385,
+      "selection_score": 0.9845485057152223,
+      "fit_seconds": 25.925,
+      "latency_ms_p50": 1.58
+    },
+    {
+      "model": "Extra Trees",
+      "macro_f1": 0.9887305168439622,
+      "recall_sqli": 0.976,
+      "recall_xss": 0.9914821124361158,
+      "benign_fpr": 0.00667779632721202,
+      "accuracy": 0.9872853000223065,
+      "selection_score": 0.9871939012764832,
+      "fit_seconds": 54.656,
+      "latency_ms_p50": 22.78
+    },
+    {
+      "model": "Complement Naive Bayes",
+      "macro_f1": 0.8993180878684296,
+      "recall_sqli": 0.9833333333333333,
+      "recall_xss": 0.9965928449744463,
+      "benign_fpr": 0.17070116861435727,
+      "accuracy": 0.9027436984162391,
+      "selection_score": 0.9285741627343351,
+      "fit_seconds": 0.123,
+      "latency_ms_p50": 1.57
+    },
+    {
+      "model": "Calibrated Linear SVM",
+      "macro_f1": 0.9820350894882143,
+      "recall_sqli": 0.9806666666666667,
+      "recall_xss": 0.9863713798977853,
+      "benign_fpr": 0.011268781302170284,
+      "accuracy": 0.985723845639081,
+      "selection_score": 0.9832982759267805,
+      "fit_seconds": 72.363,
+      "latency_ms_p50": 4.78
+    },
+    {
+      "model": "Random Forest",
+      "macro_f1": 0.9907420664274418,
+      "recall_sqli": 0.9853333333333333,
+      "recall_xss": 0.989778534923339,
+      "benign_fpr": 0.0070951585976627716,
+      "accuracy": 0.9899620789649788,
+      "selection_score": 0.9896838910052892,
+      "fit_seconds": 64.968,
+      "latency_ms_p50": 22.73
+    },
+    {
+      "model": "Soft Voting (LR+ET)",
+      "macro_f1": 0.9849251857154763,
+      "recall_sqli": 0.9866666666666667,
+      "recall_xss": 0.989778534923339,
+      "benign_fpr": 0.010851419031719533,
+      "accuracy": 0.9884006245817533,
+      "selection_score": 0.9866664912725674,
+      "fit_seconds": 51.593,
+      "latency_ms_p50": 6.84
+    },
+    {
+      "model": "Stacking (LR+ET+CNB)",
+      "macro_f1": 0.9941608140999801,
+      "recall_sqli": 0.986,
+      "recall_xss": 0.9914821124361158,
+      "benign_fpr": 0.00041736227045075126,
+      "accuracy": 0.9939772473789873,
+      "selection_score": 0.9925350933101681,
+      "fit_seconds": 159.837,
+      "latency_ms_p50": 5.05
+    }
+  ]
+}

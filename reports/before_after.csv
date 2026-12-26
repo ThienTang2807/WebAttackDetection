@@ -1,0 +1,8 @@
+dataset,old_recall,old_fpr,new_block_recall,new_block_fpr
+test_sample_400,1.000,0.015,1.000,0.010
+redteam_942,0.886,0.0755,0.926,0.1006
+evasion_double_url,0.995,0.015,1.000,0.010
+evasion_base64,0.000,0.000,0.945,0.000
+evasion_html_entity,1.000,0.015,1.000,0.005
+evasion_unicode_escape,0.640,0.000,1.000,0.000
+evasion_sql_comment,0.995,0.115,1.000,0.010
