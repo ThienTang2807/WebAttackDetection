@@ -1,0 +1,22 @@
+{
+  "file": "redteam_multi_sealed.csv",
+  "sha256": "9e6395e558fac7bdc7aa157bd03e0de2316a4dc49ee7ef112b8992b6ed8d5a96",
+  "total": 641,
+  "expected_label": {
+    "Benign": 202,
+    "CMDi": 52,
+    "PathTraversal": 46,
+    "SQLi": 119,
+    "SSTI": 61,
+    "XSS": 122,
+    "XXE": 39
+  },
+  "source": {
+    "HttpParamsDataset": 4,
+    "PayloadsAllTheThings": 25,
+    "libinjection": 300,
+    "redteam_manual": 312
+  },
+  "status": "Giữ kín tới khi mô hình đã chốt. Khi tạo bộ này, chưa mô hình nào được chạy trên nó.",
+  "independence": "Không trùng chuỗi với dataset/raw và testing/redteam_cases.csv. Ca tấn công không trùng nhóm biến thể, tính bằng cùng hàm gom nhóm của tập huấn luyện, kể cả giá trị tham số trong URL. Ca Benign chỉ so chuỗi."
+}
