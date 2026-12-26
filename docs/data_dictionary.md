@@ -101,3 +101,55 @@ Các bước xử lý:
 - XSS ít hơn hai lớp kia, nên dùng `class_weight="balanced"` hoặc cách tương đương, và xem F1 từng lớp thay vì chỉ Accuracy.
 - Benign tự tạo sinh từ khuôn nên kém đa dạng hơn lưu lượng thật. Điểm trên tập kiểm tra nội bộ có thể cao hơn thực tế, nên cần xem cả kết quả red team.
 - Một số payload XSS trỏ tới tên miền có thật (ví dụ `ha.ckers.org`). Chỉ phân tích chuỗi, **không render payload ra trang web khi chưa escape**.
+
+## 8. Dữ liệu mở rộng: bốn loại tấn công mới
+
+Phần này thêm file mới và **không sửa** các file ở mục 1. Code hiện tại vẫn chạy với 3 lớp cho tới khi Bảo Quốc và Tăng Thiện thêm nhãn.
+
+| File (`dataset/raw/`) | Nhãn (`label`) | Số dòng | Số nhóm biến thể | Tự tạo trong lab | `id` |
+|---|---|---|---|---|---|
+| `cmdi_payloads.csv` | `CMDi` | 2 011 | 123 | 71% | `CMD-` |
+| `path_traversal_payloads.csv` | `PathTraversal` | 3 750 | 1 842 | 12% | `PTR-` |
+| `ssti_payloads.csv` | `SSTI` | 1 002 | 142 | 88% | `STI-` |
+| `xxe_payloads.csv` | `XXE` | 531 | 56 | 87% | `XXE-` |
+| `benign_extra_payloads.csv` | `Benign` | 4 972 | 150 | 100% | `BNX-` |
+
+Tạo lại: `python dataset/build_multi_attack.py`. Thống kê chi tiết: `dataset/raw/build_stats_multi.json`. Các cột giống mục 3. Nguồn công khai là PayloadsAllTheThings và SecLists, cùng commit và giấy phép ở mục 5.
+
+### Quy tắc gán nhãn
+
+Câu hỏi chung: *nếu chuỗi này đứng riêng làm giá trị một tham số, nó có đủ dấu hiệu của đúng loại tấn công đó không?*
+
+| Nhãn | Là tấn công khi | Không lấy |
+|---|---|---|
+| `CMDi` | Có dấu nối lệnh (`;`, `\|`, `&`, xuống dòng, `` ` ``, `$(`) đi kèm tên lệnh, hoặc mẫu Shellshock | Lệnh đứng một mình (`whoami`), chèn mã PHP, SSI |
+| `PathTraversal` | Lùi thư mục từ 2 cấp, hoặc `..` kèm file hệ thống, hoặc cả chuỗi là đường dẫn hệ thống, hoặc `php://`, `file://` | Đường dẫn web bình thường, `../css/style.css` |
+| `SSTI` | Biểu thức khuôn mẫu có phép tính hoặc truy cập đối tượng nội bộ (`{{7*7}}`, `{{config}}`) | Biến giữ chỗ (`{{ name }}`, `${price}`), từ đơn lẻ |
+| `XXE` | Khai báo thực thể ngoài, DTD ngoài, XInclude, thực thể lồng nhau | XML, SVG, DTD nội bộ bình thường; XSS nằm trong XML |
+
+Câu văn hoặc câu hỏi có **nhắc tới** lệnh, đường dẫn hay cú pháp khuôn mẫu là `Benign`.
+
+`sample_type` mới: CMDi `command_separator`, `command_substitution`, `newline`, `time_based`, `shellshock`; PathTraversal `dot_dot`, `encoded_dot_dot`, `absolute_path`, `null_byte`, `stream_wrapper`; SSTI `expression_probe`, `object_access`, `code_execution`; XXE `file_read`, `external_url`, `parameter_entity`, `xinclude`, `entity_expansion`; Benign `path_mention`, `command_mention`, `template_mention`, `xml_text`.
+
+### Khác với payload gốc
+
+- `{FILE}` trong danh sách nguồn được thay bằng tên file cụ thể. Tên máy chủ có thật được thay bằng `lab.example`. Hai thay đổi này có ghi ở cột `notes`.
+- Webshell và reverse shell bị bỏ, vì phần mềm diệt virus dễ xóa cả file.
+- Mỗi nhóm biến thể giữ tối đa 25 mẫu gốc (chưa tính bản bọc URL).
+
+### Hạn chế
+
+- **XXE chỉ có 56 nhóm, trong đó 19 nhóm có mẫu từ nguồn công khai.** SSTI và CMDi phần lớn tự tạo. Nếu XXE học không tốt thì nên dùng luật cho lớp này. Điểm trên tập kiểm tra nội bộ sẽ cao hơn thực tế. Hãy báo số nhóm cùng với số dòng.
+- XXE thường nằm trong body XML. Hệ thống phải đọc body thì mới bắt được.
+- Một chuỗi có thể chứa nhiều loại (ví dụ `;cat /etc/passwd`). Nhãn theo cách chèn, không theo file đích.
+- Nhãn gán theo nguồn và quy tắc, chỉ xem lại bằng mắt trên mẫu ngẫu nhiên.
+
+> **Gửi Bảo Quốc:** thêm 4 nhãn và 5 file vào `LABELS`, `RAW_FILES` trong `machine_learning/data.py`. `RAW_FILES` đang gắn mỗi nhãn với một file, trong khi `Benign` giờ có hai file. Vẫn chia theo `variant_group`.
+>
+> **Gửi Văn Khánh:** đặc trưng nên thêm: số lần `../`, dấu nối lệnh, cặp `{{ }}` / `${ }` / `<% %>`, `<!ENTITY`. Lưu ý `%c0%ae`, `%u2216` và `0x2e` không được URL decode thông thường xử lý.
+
+## 9. Bộ kiểm thử kín
+
+Đức Hoàng giữ một bộ kiểm thử riêng cho 7 lớp, **ngoài repo**. Repo chỉ có `testing/sealed_test_manifest.json` (số ca và mã băm SHA-256) để chứng minh bộ này không bị sửa sau khi mô hình đã chốt. Mỗi lần dùng bộ kín để chỉnh mô hình là nó mất giá trị, nên chỉ chạy một lần, sau khi mô hình đã chốt.
+
+Bộ kín không trùng chuỗi với dữ liệu huấn luyện và bộ 942 ca. Ca tấn công còn được kiểm tra không trùng nhóm biến thể, bằng cùng hàm gom nhóm của tập huấn luyện; ca `Benign` chỉ so chuỗi. Tuy vậy, các ca viết tay do cùng người làm dữ liệu huấn luyện soạn, nên vẫn chưa độc lập bằng một bộ do người ngoài nhóm viết.
