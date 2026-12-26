@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from app import create_app
-from machine_learning.data import augment_training, check_splits, load_raw, split_data
+from machine_learning.data import LABELS, RAW_FILES, augment_training, check_splits, load_raw, split_data
 from machine_learning.pipeline import ManualFeatures, make_features
 from machine_learning.predict import predict
 from preprocessing.feature_extraction import FEATURE_NAMES, to_vector
@@ -22,6 +22,16 @@ CASES = [
     ("' OR 1=1--", "SQLi"),
     ("<script>alert(1)</script>", "XSS"),
 ]
+
+
+@pytest.mark.parametrize("payload,expected", CASES + [
+    (";whoami", "CMDi"),
+    ("../../etc/passwd", "PathTraversal"),
+    ("{{7*7}}", "SSTI"),
+    ('<!DOCTYPE doc SYSTEM "https://lab.example/example.dtd"><doc/>', "XXE"),
+])
+def test_predict_seven_labels(payload, expected):
+    assert predict(payload)["label"] == expected
 
 
 @pytest.mark.parametrize("payload,expected", CASES)
@@ -49,9 +59,16 @@ def test_real_predict_api_and_form(tmp_path, payload, expected):
 
 def test_raw_groups_are_disjoint_and_split_reproducible():
     data = load_raw()
+    assert len(RAW_FILES) == 8
+    assert data.label.value_counts().to_dict() == {
+        "Benign": 16950, "SQLi": 7500, "XSS": 2936, "CMDi": 2011,
+        "PathTraversal": 3750, "SSTI": 1002, "XXE": 531,
+    }
+    assert data.loc[data.label == "XXE", "variant_group"].nunique() == 56
     first, second = split_data(data), split_data(data)
     assert sum(map(len, first.values())) == len(data)
     for name in first:
+        assert set(first[name].label) == set(LABELS)
         assert first[name].id.tolist() == second[name].id.tolist()
     # split_data also checks group, ID and exact-payload overlaps.
 
@@ -96,3 +113,45 @@ def test_augmentation_keeps_parent_groups_inside_train():
     assert set(augmented.variant_group) == set(splits["train"].variant_group)
     assert len(augmented) > len(splits["train"])
     check_splits({**splits, "train": augmented})
+    public_cases = pd.read_csv(ROOT / "testing/redteam_cases.csv", dtype=str, keep_default_na=False)
+    assert not set(augmented.payload).intersection(public_cases.payload)
+
+
+def test_new_labels_round_trip_through_saved_model():
+    from machine_learning.predict import load_model
+
+    manifest = pd.read_csv(ROOT / "machine_learning/models/split_manifest.csv")
+    validation = load_raw().merge(manifest.loc[manifest.split == "validation", ["id"]], on="id")
+    model = load_model()
+    assert set(model.classes_) == set(LABELS)
+    for label in ("CMDi", "PathTraversal", "SSTI", "XXE"):
+        samples = validation.loc[validation.label == label, "payload"].iloc[:10]
+        batch = model.predict(samples)
+        results = [predict(payload) for payload in samples]
+        assert [row["label"] for row in results] == batch.tolist()
+        assert label in batch
+        assert all(0 <= row["confidence"] <= 1 for row in results)
+
+
+def test_redteam_records_new_predictions_even_on_old_benchmark():
+    from testing.run_redteam import normalize, outcome, summarize
+
+    pairs = [("Benign", "CMDi"), ("SQLi", "SSTI"), ("XXE", "Benign"),
+             ("PathTraversal", "PathTraversal")]
+    rows = []
+    for expected, predicted in pairs:
+        label, _ = normalize({"label": predicted, "confidence": 0.8})
+        rows.append(dict(expected_label=expected, predicted_label=label,
+                         sample_type="test", outcome=outcome(expected, label)))
+    summary = summarize(rows)
+    assert summary["false_positive"] == summary["false_negative"] == 1
+    assert summary["wrong_attack_type"] == 1
+    assert summary["confusion_matrix"]["PathTraversal"]["PathTraversal"] == 1
+    assert summary["per_class"]["XSS"]["recall"] is None
+
+
+def test_sealed_manifest_rejects_unrelated_file_before_prediction():
+    from testing.run_redteam import verify_sealed
+
+    with pytest.raises(SystemExit, match="manifest"):
+        verify_sealed(ROOT / "testing/redteam_cases.csv", [])

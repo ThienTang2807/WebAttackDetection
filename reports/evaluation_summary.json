@@ -1,20 +1,30 @@
 {
-  "selected_model": "Stacking (LR+ET+CNB)",
-  "model_sha256": "a69254931dc9ea61cac89677dea9f71ceb95d6f593f3c0b06d7ecf74d840aa33",
-  "selection_rule": "0.5*macro_f1 + 0.2*recall_sqli + 0.2*recall_xss + 0.1*(1-benign_fpr); validation only; within 0.002 of best counts as tie, lowest latency wins",
+  "selected_model": "Logistic Regression",
+  "model_sha256": "d3dd4eecb6860db29a010b1450fb1174f5a2f4f5249a90a4cde01d34d55b7d25",
+  "selection_rule": "0.5*macro_f1 + 0.4*attack_macro_recall + 0.1*(1-benign_fpr); validation only; within 0.002 of best counts as tie, lowest latency wins",
   "validation": {
-    "macro_f1": 0.9941608140999801,
-    "recall_sqli": 0.986,
-    "recall_xss": 0.9914821124361158,
-    "benign_fpr": 0.00041736227045075126,
-    "accuracy": 0.9939772473789873,
-    "selection_score": 0.9925350933101681
+    "macro_f1": 0.9635942139820665,
+    "recall_sqli": 0.9946666666666667,
+    "recall_xss": 0.9880952380952381,
+    "recall_cmdi": 0.9154228855721394,
+    "recall_pathtraversal": 0.9986666666666667,
+    "recall_ssti": 0.975,
+    "recall_xxe": 0.9811320754716981,
+    "attack_macro_recall": 0.9754972554120681,
+    "benign_fpr": 0.027728613569321534,
+    "accuracy": 0.9782295271049596,
+    "selection_score": 0.9692231477989284
   },
   "test": {
-    "macro_f1": 0.9965687010660508,
-    "recall_sqli": 0.9886666666666667,
-    "recall_xss": 1.0,
-    "benign_fpr": 0.0004175365344467641,
-    "accuracy": 0.9959848315859915
+    "macro_f1": 0.941716830249499,
+    "recall_sqli": 0.9893333333333333,
+    "recall_xss": 0.9948892674616695,
+    "recall_cmdi": 0.9552238805970149,
+    "recall_pathtraversal": 0.9986666666666667,
+    "recall_ssti": 0.9850746268656716,
+    "recall_xxe": 1.0,
+    "attack_macro_recall": 0.9871979624873927,
+    "benign_fpr": 0.04837758112094395,
+    "accuracy": 0.9704483205996829
   }
 }

@@ -10,8 +10,17 @@ import pandas as pd
 from sklearn.model_selection import StratifiedGroupKFold
 
 ROOT = Path(__file__).resolve().parents[1]
-LABELS = ["Benign", "SQLi", "XSS"]
-RAW_FILES = dict(zip(LABELS, ["benign_payloads.csv", "sqli_payloads.csv", "xss_payloads.csv"]))
+RAW_FILES = {
+    "benign_payloads.csv": "Benign",
+    "benign_extra_payloads.csv": "Benign",
+    "sqli_payloads.csv": "SQLi",
+    "xss_payloads.csv": "XSS",
+    "cmdi_payloads.csv": "CMDi",
+    "path_traversal_payloads.csv": "PathTraversal",
+    "ssti_payloads.csv": "SSTI",
+    "xxe_payloads.csv": "XXE",
+}
+LABELS = list(dict.fromkeys(RAW_FILES.values()))
 
 
 def sha256(path):
@@ -19,13 +28,14 @@ def sha256(path):
 
 
 def raw_hashes():
-    return {name: sha256(ROOT / "dataset" / "raw" / name) for name in RAW_FILES.values()}
+    return {name: sha256(ROOT / "dataset" / "raw" / name) for name in RAW_FILES}
 
 
 def load_raw():
     frames = []
-    for label, name in RAW_FILES.items():
-        frame = pd.read_csv(ROOT / "dataset" / "raw" / name, dtype=str, keep_default_na=False)
+    for name, label in RAW_FILES.items():
+        frame = pd.read_csv(ROOT / "dataset" / "raw" / name, dtype=str, keep_default_na=False,
+                            engine="python")
         required = {"id", "payload", "label", "variant_group"}
         if not required.issubset(frame.columns) or frame.empty:
             raise ValueError(f"Missing required data in {name}")
@@ -65,7 +75,7 @@ def check_splits(splits):
     for i, name in enumerate(names):
         frame = splits[name]
         if set(frame.label) != set(LABELS):
-            raise ValueError(f"Split {name} must contain all three classes")
+            raise ValueError(f"Split {name} must contain all {len(LABELS)} classes")
         for other in names[i + 1:]:
             for column in ("id", "variant_group", "payload"):
                 if set(frame[column]) & set(splits[other][column]):

@@ -14,8 +14,9 @@ if str(ROOT) not in sys.path:
 import joblib
 import numpy as np
 
+from machine_learning.data import LABELS
+
 MODEL_PATH = ROOT / "machine_learning" / "models" / "best_model.pkl"
-LABELS = {"Benign", "SQLi", "XSS"}
 
 
 @lru_cache(maxsize=1)
@@ -24,8 +25,8 @@ def load_model():
         raise RuntimeError("Chua co model. Chay: python machine_learning/train.py")
     # Only load the trusted local artifact shipped/trained with this project.
     model = joblib.load(MODEL_PATH)
-    if set(model.classes_) != LABELS or not callable(getattr(model, "predict_proba", None)):
-        raise ValueError("Model must support probabilities for Benign/SQLi/XSS")
+    if set(model.classes_) != set(LABELS) or not callable(getattr(model, "predict_proba", None)):
+        raise ValueError(f"Expected model probabilities for {LABELS}")
     return model
 
 
@@ -36,7 +37,7 @@ def predict(payload: str) -> dict:
         raise ValueError("payload must not be empty")
     model = load_model()
     probabilities = np.asarray(model.predict_proba([payload])[0], dtype=float)
-    if (probabilities.shape != (3,) or not np.isfinite(probabilities).all()
+    if (probabilities.shape != (len(LABELS),) or not np.isfinite(probabilities).all()
             or (probabilities < 0).any() or (probabilities > 1).any()
             or not np.isclose(probabilities.sum(), 1.0)):
         raise ValueError("Invalid model probabilities")

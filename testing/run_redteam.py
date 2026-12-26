@@ -26,13 +26,15 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-LABELS = ["Benign", "SQLi", "XSS"]
-ALIASES = {"benign": "Benign", "normal": "Benign", "norm": "Benign", "sqli": "SQLi", "sql injection": "SQLi", "xss": "XSS"}
+sys.path.insert(0, str(ROOT))
+from machine_learning.data import LABELS
+
+ALIASES = {label.lower(): label for label in LABELS}
+ALIASES.update({"normal": "Benign", "norm": "Benign", "sql injection": "SQLi"})
 BEGIN, END = "<!-- RESULTS:BEGIN -->", "<!-- RESULTS:END -->"
 
 
 def load_predictor(spec):
-    sys.path.insert(0, str(ROOT))
     module, _, func = spec.partition(":")
     try:
         fn = getattr(importlib.import_module(module), func or "predict", None)
@@ -92,6 +94,18 @@ def sha256(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def verify_sealed(path, cases):
+    """Check the organizer's manifest before calling the predictor."""
+    manifest = json.loads((ROOT / "testing/sealed_test_manifest.json").read_text(encoding="utf-8"))
+    if (sha256(path) != manifest["sha256"] or len(cases) != manifest["total"]
+            or collections.Counter(c["expected_label"] for c in cases) != manifest["expected_label"]):
+        raise SystemExit("Sealed benchmark does not match its manifest")
+    model_dir = ROOT / "machine_learning/models"
+    meta = json.loads((model_dir / "training_metadata.json").read_text(encoding="utf-8"))
+    if sha256(model_dir / "best_model.pkl") != meta["model_sha256"]:
+        raise SystemExit("Model does not match its training metadata")
+
+
 def config(args):
     try:
         commit = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True,
@@ -121,7 +135,7 @@ def markdown(summary, cfg, rows):
             "| Chỉ số | Giá trị |", "|---|---|", f"| Accuracy | {s['accuracy']} |",
             f"| False positive (Benign bị báo tấn công) | {s['false_positive']} (tỉ lệ {s['false_positive_rate']}) |",
             f"| False negative (tấn công bị bỏ sót) | {s['false_negative']} (tỉ lệ {s['false_negative_rate']}) |",
-            f"| Nhầm giữa SQLi và XSS | {s['wrong_attack_type']} |", "",
+            f"| Nhầm loại tấn công | {s['wrong_attack_type']} |", "",
             "| Lớp | Số ca | Precision | Recall | F1 |", "|---|---|---|---|---|"]
     out += [f"| {l} | {v['support']} | {v['precision']} | {v['recall']} | {v['f1']} |" for l, v in s["per_class"].items()]
     out += ["", "| Thực tế \\ Dự đoán | " + " | ".join(LABELS) + " |", "|---|---|---|---|"]
@@ -148,9 +162,21 @@ def main():
     ap.add_argument("--update-report", action="store_true", help="ghi kết quả vào phần đánh dấu trong báo cáo")
     args = ap.parse_args()
 
-    predict = load_predictor(args.predictor)
+    sealed = args.cases.name == "redteam_multi_sealed.csv"
+    if sealed:
+        if args.update_report or args.predictor != "machine_learning.predict:predict":
+            sys.exit("Use the frozen predictor and keep sealed examples out of the public report")
+        if args.out == ROOT / "testing":
+            args.out = ROOT / "testing/sealed_results"
+        if (args.out / "redteam_results.csv").exists():
+            sys.exit("Sealed results already exist in this directory")
     with open(args.cases, encoding="utf-8", newline="") as f:
         cases = list(csv.DictReader(f))
+    if not cases or any(c["expected_label"] not in LABELS for c in cases):
+        sys.exit("Empty benchmark or unsupported expected label")
+    if sealed:
+        verify_sealed(args.cases, cases)
+    predict = load_predictor(args.predictor)
     rows = []
     for c in cases:
         try:
