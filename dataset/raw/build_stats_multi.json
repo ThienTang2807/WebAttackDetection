@@ -1,0 +1,156 @@
+{
+  "seed": 2027,
+  "per_group": 25,
+  "commits": {
+    "PayloadsAllTheThings": "22a2a5f0a3016efd5ecf83d77512d5db2d01ce0a",
+    "SecLists": "d3d6b5508b08e469e2e59560e6251b9f0fbf10f3"
+  },
+  "train": {
+    "CMDi": {
+      "file": "cmdi_payloads.csv",
+      "total": 2011,
+      "variant_groups": 123,
+      "source": {
+        "PayloadsAllTheThings": 295,
+        "SecLists": 279,
+        "lab_generated": 1437
+      },
+      "sample_type": {
+        "command_separator": 1314,
+        "command_substitution": 349,
+        "newline": 125,
+        "shellshock": 29,
+        "time_based": 194
+      },
+      "input_form": {
+        "payload": 1609,
+        "url": 402
+      },
+      "encoding": {
+        "none": 1163,
+        "url": 848
+      }
+    },
+    "PathTraversal": {
+      "file": "path_traversal_payloads.csv",
+      "total": 3750,
+      "variant_groups": 1842,
+      "source": {
+        "PayloadsAllTheThings": 2578,
+        "SecLists": 708,
+        "lab_generated": 464
+      },
+      "sample_type": {
+        "absolute_path": 844,
+        "dot_dot": 1299,
+        "encoded_dot_dot": 1042,
+        "null_byte": 345,
+        "stream_wrapper": 220
+      },
+      "input_form": {
+        "payload": 3000,
+        "url": 750
+      },
+      "encoding": {
+        "none": 1955,
+        "url": 1795
+      }
+    },
+    "SSTI": {
+      "file": "ssti_payloads.csv",
+      "total": 1002,
+      "variant_groups": 142,
+      "source": {
+        "PayloadsAllTheThings": 101,
+        "SecLists": 19,
+        "lab_generated": 882
+      },
+      "sample_type": {
+        "code_execution": 458,
+        "expression_probe": 287,
+        "object_access": 257
+      },
+      "input_form": {
+        "payload": 802,
+        "url": 200
+      },
+      "encoding": {
+        "js": 2,
+        "none": 800,
+        "url": 200
+      }
+    },
+    "XXE": {
+      "file": "xxe_payloads.csv",
+      "total": 531,
+      "variant_groups": 56,
+      "source": {
+        "PayloadsAllTheThings": 57,
+        "SecLists": 13,
+        "lab_generated": 461
+      },
+      "sample_type": {
+        "entity_expansion": 8,
+        "external_url": 127,
+        "file_read": 232,
+        "parameter_entity": 102,
+        "xinclude": 62
+      },
+      "input_form": {
+        "payload": 425,
+        "url": 106
+      },
+      "encoding": {
+        "html": 2,
+        "none": 421,
+        "url": 107,
+        "url+html": 1
+      }
+    },
+    "Benign": {
+      "file": "benign_extra_payloads.csv",
+      "total": 4972,
+      "variant_groups": 150,
+      "source": {
+        "lab_generated": 4972
+      },
+      "sample_type": {
+        "command_mention": 1270,
+        "path_mention": 1222,
+        "template_mention": 1266,
+        "xml_text": 1214
+      },
+      "input_form": {
+        "payload": 3942,
+        "url": 1030
+      },
+      "encoding": {
+        "html": 40,
+        "none": 3477,
+        "url": 1455
+      }
+    }
+  },
+  "filter": {
+    "Benign: bỏ vì trùng lớp khác hoặc trùng dữ liệu cũ": 0,
+    "CMDi: bỏ dòng quá dài hoặc lặp ký tự": 4,
+    "CMDi: bỏ vì không đủ dấu hiệu": 311,
+    "CMDi: bỏ vì trùng lớp khác hoặc trùng dữ liệu cũ": 0,
+    "CMDi: bỏ webshell/reverse shell": 35,
+    "PathTraversal: bỏ dòng chú thích": 10,
+    "PathTraversal: bỏ dòng quá dài hoặc lặp ký tự": 432,
+    "PathTraversal: bỏ vì không đủ dấu hiệu": 2766,
+    "PathTraversal: bỏ vì trùng lớp khác hoặc trùng dữ liệu cũ": 0,
+    "SSTI: bỏ dòng chú thích": 42,
+    "SSTI: bỏ vì không đủ dấu hiệu": 32,
+    "SSTI: bỏ vì trùng lớp khác hoặc trùng dữ liệu cũ": 0,
+    "SSTI: bỏ webshell/reverse shell": 1,
+    "XXE: bỏ dòng chú thích": 2,
+    "XXE: bỏ vì không đủ dấu hiệu": 149,
+    "XXE: bỏ vì trùng lớp khác hoặc trùng dữ liệu cũ": 0,
+    "bỏ: trùng tuyệt đối (CMDi)": 36,
+    "bỏ: trùng tuyệt đối (PathTraversal)": 4124,
+    "bỏ: trùng tuyệt đối (SSTI)": 2,
+    "bỏ: trùng tuyệt đối (XXE)": 19
+  }
+}
