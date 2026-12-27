@@ -1,132 +1,53 @@
-# Bàn giao phần Bảo Quốc
+# Bảo Quốc · Phân loại 7 nhãn
 
-## Chạy ngay
-
-Từ thư mục gốc dự án (nơi có `app.py`), dùng Python 3.12:
-
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python app.py
-```
-
-Mở http://127.0.0.1:5000. Đã kèm model thật, không bắt buộc train lại.
-Nếu PowerShell không cho kích hoạt môi trường, gọi trực tiếp
-`.venv\Scripts\python.exe` thay cho `python`; không cần thay đổi execution policy.
-`requirements-lock.txt` lưu toàn bộ phiên bản môi trường đã kiểm thử trên Windows/Python 3.12.
-Cài bằng `python -m pip install -r requirements-lock.txt` nếu cần tái lập đúng môi trường.
-
-## Hợp đồng cho Tăng Thiện
+Dùng Python 3.12 từ thư mục gốc của repo. Cài thư viện bằng `python -m pip install -r requirements.txt`.
+Model đã có trong `machine_learning/models/best_model.pkl`.
 
 ```python
 from machine_learning.predict import predict
 
 print(predict("xin chao"))
-print(predict("' OR 1=1--"))
-print(predict("<script>alert(1)</script>"))
-# {"label": "Benign" | "SQLi" | "XSS", "confidence": float 0..1}
 ```
 
-Hàm nhận payload **gốc**; không gọi tiền xử lý bên ngoài trước khi predict.
-Model được nạp một lần mỗi tiến trình. Khởi động lại Flask sau khi thay model.
-Đường dẫn model tính theo vị trí module, không phụ thuộc thư mục làm việc.
-`backend/detection.py` đã tự import đúng hàm này; không cần đổi frontend hay API.
-Chuỗi rỗng gây `ValueError`, kiểu khác chuỗi gây `TypeError`.
-API có sẵn kiểm tra độ dài tối đa 4.096 ký tự.
+Hàm nhận chuỗi gốc và trả về `label` và `confidence` trong khoảng 0–1. Bảy nhãn là
+`Benign`, `SQLi`, `XSS`, `CMDi`, `PathTraversal`, `SSTI` và `XXE`.
+Confidence là xác suất của lớp đứng đầu theo model, chưa được hiệu chỉnh trên lưu lượng thực.
+Giữ các module preprocessing và pipeline cùng model. Khởi động lại tiến trình sau khi thay model.
+
+## Tái lập thí nghiệm
 
 ```powershell
-python machine_learning/predict.py "xin chao"
-Invoke-RestMethod -Uri http://127.0.0.1:5000/api/analyze -Method Post -ContentType 'application/json' -Body '{"payload":"xin chao"}'
-python testing/smoke_api.py
-```
-
-`confidence` là xác suất do bộ phân loại trả về, không phải cam kết payload an toàn.
-Extra Trees chưa hiệu chỉnh xác suất; 1.0 không đồng nghĩa chắc chắn đúng.
-Chỉ nạp file pickle/joblib do nhóm tạo và tin cậy. Khi bàn giao phải giữ cả các module
-`machine_learning/pipeline.py` và `preprocessing/`, không chỉ chép file `.pkl`.
-
-## Train và so sánh
-
-**Tái tạo model đang bàn giao:**
-
-```powershell
-python machine_learning/train.py --compare --augment
-python machine_learning/evaluate.py
-```
-
-Model cuối là Extra Trees với biến thể mã hóa URL chỉ sinh từ train (33.954 dòng
-sau tăng cường, vẫn 4.083 nhóm train gốc). Quyết định thay model dựa trên validation,
-lưu trong `reports/augmentation_decision.json`. `reports/augmentation_comparison.csv`
-so sánh cả 10 cấu hình trước/sau tăng cường. Bản trên Git chỉ kèm model cuối.
-
-```powershell
-# Bản đầu tiên: Logistic Regression balanced + TF-IDF ký tự + 17 đặc trưng
-python machine_learning/train.py
-
-# So sánh LR, Random Forest, Extra Trees, Complement NB, SVM hiệu chỉnh
-python machine_learning/train.py --compare
-
-# Thử biến thể mã hóa URL chỉ sinh từ tập train, lưu riêng để so sánh
-python machine_learning/train.py --compare --augment --output-dir machine_learning/experiments/url_augmentation
-```
-
-Mặc định seed 2026. Ba CSV đầu vào được cố định trong `dataset/raw/`.
-Không đọc `testing/redteam_cases.csv` trong train. Chia nhóm bằng
-`StratifiedGroupKFold`: khoảng 60% train, 20% validation, 20% test.
-Kiểm tra không trùng ID, payload tuyệt đối hoặc `variant_group` giữa ba tập.
-`sample_type`, `source`, `label`, ID và nhóm không được đưa vào đặc trưng.
-
-TF-IDF dùng ký tự 2–5 gram, tối đa 40.000 từ vựng, min_df=2; giải mã bằng
-`preprocessing.transform` rồi lowercase cho nhánh văn bản. Nhánh thủ công gọi
-`to_vector` trên payload gốc và dùng `StandardScaler(with_mean=False)`.
-Vectorizer và scaler chỉ fit trên train. Giữ nguyên toàn bộ 17 đặc trưng của Văn Khánh.
-Các mô hình có hỗ trợ dùng `class_weight="balanced"`; Complement NB dùng
-`compute_sample_weight("balanced", y)` tương đương khi fit.
-
-SVM hiệu chỉnh sigmoid bằng 3 fold **theo nhóm bên trong train**. Mỗi fold fit lại
-cả TF-IDF/scaler trên phần train của fold, không học vocabulary từ phần calibration.
-
-Điểm chọn cố định trước khi xem test:
-
-```text
-0.50 * Macro F1 + 0.20 * Recall SQLi + 0.20 * Recall XSS + 0.10 * (1 - Benign FPR)
-```
-
-Mọi chỉ số chọn model đều từ validation. Khi bằng điểm dùng Macro F1.
-Không chọn theo Accuracy; không refit trên test/Red Team hoặc gộp validation vào train.
-`--augment` chỉ tạo thêm dạng percent-encoding và form-encoding từ mẫu train;
-mọi biến thể giữ nhóm cha để calibration cũng không rò rỉ dữ liệu.
-
-Mỗi lần train ghi `best_model.pkl`, `training_metadata.json` và `split_manifest.csv`
-vào thư mục output. Nếu không có `--output-dir`, ghi vào `machine_learning/models/`.
-Metadata lưu phiên bản, seed, danh sách 17 đặc trưng, số mẫu và SHA-256 dữ liệu/model/split.
-
-## Đánh giá và kiểm thử
-
-```powershell
+python machine_learning/train.py --compare --augment --models 'Logistic Regression' 'Extra Trees' 'Complement Naive Bayes' 'Soft Voting (LR+ET)'
 python machine_learning/evaluate.py
 python -m pytest testing -q
-python testing/run_redteam.py --update-report
 ```
 
-`evaluate.py` dùng đúng manifest đã lưu, kiểm tra hash và đánh giá pipeline đã chốt;
-không huấn luyện lại. Tạo:
+Chạy train mặc định chỉ tạo Logistic Regression. Dùng `--output-dir` cho thí nghiệm riêng để tránh ghi đè model đã chốt.
+Lệnh so sánh trên huấn luyện 4 ứng viên. Máy khác có thể đo độ trễ khác nhau và chọn khác khi các model gần bằng điểm.
 
-- `reports/evaluation_report.csv`: Precision, Recall, F1, support theo lớp và macro/weighted.
-- `reports/confusion_matrix.png` và `.csv`: confusion matrix trên test.
-- `reports/model_comparison.png` và `.csv`: so sánh trên validation.
-- `reports/evaluation_summary.json`, `reports/test_predictions.csv`.
+- `data.py` chỉ đọc 8 CSV trong `dataset/raw/`. Cả hai file Benign dùng chung nhãn. Trình đọc giữ chuỗi rỗng, ký tự NUL và trường có nhiều dòng.
+- Chia theo `variant_group` với seed 2026. Kiểm tra giao nhau về mã mẫu, nhóm và chuỗi gốc. Mẫu tăng cường giữ nhóm của mẫu train gốc.
+- Pipeline dùng TF-IDF ký tự 2–5 gram và 20 đặc trưng hiện có trên nhánh ban-upgrade. Các đặc trưng thủ công nhận payload gốc. Vectorizer và scaler chỉ fit trên train.
+- Điểm validation gồm 50% Macro F1 của 7 lớp, 40% recall trung bình của 6 loại tấn công và 10% tỷ lệ Benign dự đoán đúng. Trong phạm vi 0,002 điểm so với vị trí đầu, chọn độ trễ trung vị thấp nhất.
+- Xem số dòng và số nhóm trong `models/training_metadata.json`. Kết quả từng lớp nằm trong [evaluation_report.csv](../reports/evaluation_report.csv). [xxe_validation.csv](../reports/xxe_validation.csv) so sánh nhận diện XXE với tất cả các lớp còn lại. Luật so sánh chỉ dò chuỗi, không mở tài nguyên XML.
+- Xem [báo cáo 7 lớp](../reports/ML_7_LABELS.md) để biết model chốt. Các báo cáo AI-WAF và Red Team 3 lớp trước đây thuộc phiên bản cũ.
 
-Red Team tạo `testing/redteam_results.csv`, `testing/redteam_summary.json` và cập nhật
-phần kết quả trong `docs/pentest_report.md`. Bộ này chỉ dùng kiểm thử/chẩn đoán;
-không chép ca hay nhóm của nó vào train. Sau khi đã dùng Red Team để định hướng cải tiến,
-các lần chạy lại là kiểm thử hồi quy, cần một bộ độc lập mới để đánh giá tổng quát hóa.
+## Bàn giao cho Đức Hoàng
 
-`testing/test_app.py` là bộ test backend cũ dùng model giả. `testing/test_ml.py` bổ sung
-kiểm thử bằng **model thật**, cả API lẫn form có CSRF, escape XSS, nhóm chia tách,
-từ vựng không fit khi predict, và nạp model ở tiến trình/thư mục khác.
-`testing/smoke_api.py` gửi HTTP thật tới server cục bộ và lưu `reports/api_smoke_results.json`.
+Đã chốt Logistic Regression với TF-IDF ký tự và 20 đặc trưng. Điểm validation của Soft Voting cao hơn 0,00096, trong phạm vi hòa 0,002 đã đặt trước. Logistic Regression có độ trễ trung vị 2,81 ms so với 13,46 ms của Soft Voting trên máy thử nghiệm.
 
-Tham khảo API: [StratifiedGroupKFold](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.StratifiedGroupKFold.html),
-[CalibratedClassifierCV](https://scikit-learn.org/stable/modules/generated/sklearn.calibration.CalibratedClassifierCV.html).
+Giữ XXE trong model 7 lớp. Trên 10 nhóm XXE của validation, model bỏ sót 2 mẫu và luật bỏ sót 7. F1 lần lượt đạt 98,11% và 96,12%. Luật có ít hơn một báo nhầm. Luật chỉ dùng để so sánh.
+
+Trên test nội bộ, model nhận đúng 107/107 mẫu XXE nhưng gán nhầm 40 mẫu Benign thành XXE, khiến precision XXE chỉ đạt 72,79%. Cần xem lại các cảnh báo XML hợp lệ trước khi dùng nhãn này để tự động chặn. Tất cả các lớp cộng lại có 164/3.390 mẫu Benign bị báo nhầm.
+
+Dùng đúng commit đã chốt và đối chiếu SHA-256 của model trước khi chạy. Bộ kín 641 ca do Đức Hoàng giữ ngoài repo. Người giữ bộ kín chạy một lần trên máy của mình với tên file gốc.
+
+```powershell
+python testing/run_redteam.py --cases "D:\private\redteam_multi_sealed.csv"
+```
+
+Thay thư mục ví dụ bằng thư mục chứa dữ liệu. Script so khớp hash, số dòng và số ca từng nhãn với manifest trước khi dự đoán. Kết quả mặc định nằm trong `testing/sealed_results/`, được Git bỏ qua. Chỉ chia sẻ thống kê tổng hợp. Không đưa file kín hay dự đoán từng dòng lên repo.
+
+## Bàn giao cho Thiện
+
+Đầu vào kiểm thử model là `machine_learning.predict:predict`. API của ban-upgrade đi qua `engine/hybrid.py`. Khi tích hợp, cần chọn loại tấn công từ mọi lớp ngoài Benign trong `model.classes_`. Các lớp mới cũng cần được hỗ trợ trong CHECK của SQLite kể cả database cũ, danh sách nhãn SOC và biểu đồ. Phần web cần được kiểm thử riêng sau khi cập nhật. Khi Khánh thay đổi bộ đặc trưng, phải train lại và ghi nhận phiên bản mới.

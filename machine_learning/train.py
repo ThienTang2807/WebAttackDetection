@@ -1,4 +1,4 @@
-"""Train a baseline, or compare five models using group-held-out validation.
+"""Train a baseline, or compare models using group-held-out validation.
 
 python machine_learning/train.py
 python machine_learning/train.py --compare
@@ -37,7 +37,7 @@ from machine_learning.metrics import summarize
 from machine_learning.pipeline import make_features
 from preprocessing.feature_extraction import FEATURE_NAMES
 
-SELECTION_RULE = "0.5*macro_f1 + 0.2*recall_sqli + 0.2*recall_xss + 0.1*(1-benign_fpr); validation only; within 0.002 of best counts as tie, lowest latency wins"
+SELECTION_RULE = "0.5*macro_f1 + 0.4*attack_macro_recall + 0.1*(1-benign_fpr); validation only; within 0.002 of best counts as tie, lowest latency wins"
 
 
 def candidates(seed, compare):
@@ -120,7 +120,7 @@ def train(compare=False, seed=2026, augment=False, output_dir=None, only=None):
             row = {"model": name, **summarize(validation.label, prediction),
                    "fit_seconds": round(time.perf_counter() - started, 3)}
             timings = []
-            for sample in validation.payload.iloc[:40]:
+            for sample in validation.payload.sample(n=min(40, len(validation)), random_state=seed):
                 tick = time.perf_counter()
                 pipeline.predict_proba([sample])
                 timings.append((time.perf_counter() - tick) * 1000)
@@ -129,6 +129,8 @@ def train(compare=False, seed=2026, augment=False, output_dir=None, only=None):
             print(json.dumps(row), flush=True)
             fitted[name] = pipeline
 
+    if not rows:
+        raise ValueError("No matching models. Check --compare and --models.")
     top = max(row["selection_score"] for row in rows)
     best_name = min((row for row in rows if top - row["selection_score"] <= 0.002),
                     key=lambda row: row["latency_ms_p50"])["model"]
@@ -148,7 +150,7 @@ def train(compare=False, seed=2026, augment=False, output_dir=None, only=None):
     manifest = pd.concat([part[["id", "label", "variant_group"]].assign(split=name)
                           for name, part in splits.items()], ignore_index=True)
     manifest_path = model_dir / "split_manifest.csv"
-    manifest.to_csv(manifest_path, index=False)
+    manifest.to_csv(manifest_path, index=False, lineterminator="\n")
     metadata = {
         "trained_at": datetime.now(timezone.utc).isoformat(), "seed": seed,
         "selected_model": best_name, "selection_rule": SELECTION_RULE,
@@ -161,7 +163,8 @@ def train(compare=False, seed=2026, augment=False, output_dir=None, only=None):
         "versions": {name: importlib.metadata.version(name) for name in
                      ("scikit-learn", "numpy", "scipy", "pandas", "joblib", "matplotlib", "Flask")},
         "splits": {name: {"rows": len(part), "groups": int(part.variant_group.nunique()),
-                          "class_counts": part.label.value_counts().to_dict()}
+                          "class_counts": part.label.value_counts().to_dict(),
+                          "class_groups": part.groupby("label").variant_group.nunique().to_dict()}
                    for name, part in splits.items()},
         "validation_comparison": rows,
     }

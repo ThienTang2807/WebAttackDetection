@@ -4,3 +4,5 @@ __pycache__/
 .venv/
 .mpl-cache/
 instance-server.*.log
+redteam_multi_sealed.csv
+testing/sealed_results/

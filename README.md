@@ -1,4 +1,4 @@
-# Web Attack Detection (SQLi / XSS)
+# Web Attack Detection
 
 Cần Python 3.11 trở lên; môi trường đã kiểm thử: Python 3.12.10.
 
@@ -10,11 +10,13 @@ python app.py                  # http://127.0.0.1:5000
 python -m pytest testing/test_app.py
 ```
 
-Đã có pipeline thật tại `machine_learning/models/best_model.pkl`, gồm TF-IDF ký tự,
-20 đặc trưng thủ công và Stacking (LR + Extra Trees + CNB). Backend tự gọi
-`machine_learning.predict.predict`, không cần sửa route.
-Hướng dẫn train, predict, đánh giá và bàn giao: [machine_learning/README.md](machine_learning/README.md).
-Kết quả thực nghiệm và hạn chế: [reports/ML_REPORT.md](reports/ML_REPORT.md).
+Pipeline tại `machine_learning/models/best_model.pkl` dùng TF-IDF ký tự và 20 đặc trưng thủ công.
+Hàm `machine_learning.predict.predict` nhận 7 nhãn, gồm Benign, SQLi, XSS, CMDi, PathTraversal, SSTI và XXE.
+Xem [hướng dẫn bàn giao](machine_learning/README.md) và [kết quả ML 7 nhãn](reports/ML_7_LABELS.md).
+
+Web trên nhánh này gọi `engine/hybrid.py` và vẫn chỉ chọn giữa SQLi và XSS khi phát hiện tấn công.
+Các loại mới có thể bị gán sai nhãn trên web cho đến khi nhóm cập nhật engine, SQLite và SOC.
+Hãy dùng hàm Python khi đánh giá model 7 nhãn. [Báo cáo WAF cũ](reports/ML_REPORT.md) dùng 3 nhãn.
 Nếu thiếu/hỏng model, API vẫn trả 503 thay vì giả lập kết quả.
 
 ## Cấu hình bảo mật (bắt buộc)

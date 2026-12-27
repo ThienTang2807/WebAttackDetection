@@ -1,18 +1,23 @@
 {
-  "trained_at": "2026-12-26T03:19:46.516141+00:00",
+  "trained_at": "2026-12-26T18:33:20.241542+00:00",
   "seed": 2026,
-  "selected_model": "Stacking (LR+ET+CNB)",
-  "selection_rule": "0.5*macro_f1 + 0.2*recall_sqli + 0.2*recall_xss + 0.1*(1-benign_fpr); validation only; within 0.002 of best counts as tie, lowest latency wins",
+  "selected_model": "Logistic Regression",
+  "selection_rule": "0.5*macro_f1 + 0.4*attack_macro_recall + 0.1*(1-benign_fpr); validation only; within 0.002 of best counts as tie, lowest latency wins",
   "fit_split": "train only; validation selects model; test untouched",
   "augmentation": "URL, form, double-URL, Base64, HTML entity, unicode escape, SQL comment; training rows only",
-  "fit_rows": 45278,
+  "fit_rows": 69088,
   "raw_sha256": {
     "benign_payloads.csv": "10bb9e83501fc598313a6b52280306df4b35c7d569625e5bf21486ed79c30459",
+    "benign_extra_payloads.csv": "53e5d09c67db5edcee3fa68f39af7dd41abc5f1888f96c81c3cba4c82e1f505a",
     "sqli_payloads.csv": "64517e1bfd9bb65b2ed71ea73a5df21bd9eea10d86cad2c0908300d925d682d4",
-    "xss_payloads.csv": "fd0323b12114e68370f002f96bf758e60baed3912da739e978af268260a2e8e6"
+    "xss_payloads.csv": "fd0323b12114e68370f002f96bf758e60baed3912da739e978af268260a2e8e6",
+    "cmdi_payloads.csv": "a69e0f13a5c5a12ba096be4a2cbf7368bf5cd8c48e8e401c75afe841cab3e597",
+    "path_traversal_payloads.csv": "cc4ef760653d07f1367028e4f88931f339648aef8f193734f5f1ff797a965860",
+    "ssti_payloads.csv": "b0e34b20b2a750f138ae8e71b96cdb63c3285dfe12810bd90d79ac98f01395a9",
+    "xxe_payloads.csv": "6cd97fdeff202117b657892bbe5c3949a3b5f626ab11b454db2b66e8512d0039"
   },
-  "model_sha256": "a69254931dc9ea61cac89677dea9f71ceb95d6f593f3c0b06d7ecf74d840aa33",
-  "manifest_sha256": "b8b9a92b48ec97f6fbd1128ef75cc55153e26c090008fc0b6dcf9d8b80da2b04",
+  "model_sha256": "d3dd4eecb6860db29a010b1450fb1174f5a2f4f5249a90a4cde01d34d55b7d25",
+  "manifest_sha256": "dca38264d9130a444ee5faa98cfdcc7b970433dd52663de1a3644321ad29933d",
   "feature_names": [
     "length",
     "num_tokens",
@@ -35,7 +40,7 @@
     "escape_count",
     "inline_comment_count"
   ],
-  "python": "3.12.3",
+  "python": "3.12.10",
   "versions": {
     "scikit-learn": "1.8.0",
     "numpy": "2.5.5",
@@ -47,110 +52,136 @@
   },
   "splits": {
     "train": {
-      "rows": 13448,
-      "groups": 4083,
+      "rows": 20807,
+      "groups": 5469,
       "class_counts": {
-        "Benign": 7187,
+        "Benign": 10170,
         "SQLi": 4500,
-        "XSS": 1761
+        "PathTraversal": 2250,
+        "XSS": 1761,
+        "CMDi": 1207,
+        "SSTI": 601,
+        "XXE": 318
+      },
+      "class_groups": {
+        "Benign": 1997,
+        "CMDi": 74,
+        "PathTraversal": 1105,
+        "SQLi": 1239,
+        "SSTI": 83,
+        "XSS": 936,
+        "XXE": 35
       }
     },
     "validation": {
-      "rows": 4483,
-      "groups": 1360,
+      "rows": 6936,
+      "groups": 1824,
       "class_counts": {
-        "Benign": 2396,
+        "Benign": 3390,
         "SQLi": 1500,
-        "XSS": 587
+        "PathTraversal": 750,
+        "XSS": 588,
+        "CMDi": 402,
+        "SSTI": 200,
+        "XXE": 106
+      },
+      "class_groups": {
+        "Benign": 666,
+        "CMDi": 24,
+        "PathTraversal": 369,
+        "SQLi": 413,
+        "SSTI": 29,
+        "XSS": 313,
+        "XXE": 10
       }
     },
     "test": {
-      "rows": 4483,
-      "groups": 1359,
+      "rows": 6937,
+      "groups": 1822,
       "class_counts": {
-        "Benign": 2395,
+        "Benign": 3390,
         "SQLi": 1500,
-        "XSS": 588
+        "PathTraversal": 750,
+        "XSS": 587,
+        "CMDi": 402,
+        "SSTI": 201,
+        "XXE": 107
+      },
+      "class_groups": {
+        "Benign": 665,
+        "CMDi": 25,
+        "PathTraversal": 368,
+        "SQLi": 412,
+        "SSTI": 30,
+        "XSS": 311,
+        "XXE": 11
       }
     }
   },
   "validation_comparison": [
     {
       "model": "Logistic Regression",
-      "macro_f1": 0.9830541180599872,
-      "recall_sqli": 0.9826666666666667,
-      "recall_xss": 0.9880749574105622,
-      "benign_fpr": 0.011268781302170284,
-      "accuracy": 0.9866161052866385,
-      "selection_score": 0.9845485057152223,
-      "fit_seconds": 25.925,
-      "latency_ms_p50": 1.58
+      "macro_f1": 0.9635942139820665,
+      "recall_sqli": 0.9946666666666667,
+      "recall_xss": 0.9880952380952381,
+      "recall_cmdi": 0.9154228855721394,
+      "recall_pathtraversal": 0.9986666666666667,
+      "recall_ssti": 0.975,
+      "recall_xxe": 0.9811320754716981,
+      "attack_macro_recall": 0.9754972554120681,
+      "benign_fpr": 0.027728613569321534,
+      "accuracy": 0.9782295271049596,
+      "selection_score": 0.9692231477989284,
+      "fit_seconds": 38.436,
+      "latency_ms_p50": 2.81
     },
     {
       "model": "Extra Trees",
-      "macro_f1": 0.9887305168439622,
-      "recall_sqli": 0.976,
-      "recall_xss": 0.9914821124361158,
-      "benign_fpr": 0.00667779632721202,
-      "accuracy": 0.9872853000223065,
-      "selection_score": 0.9871939012764832,
-      "fit_seconds": 54.656,
-      "latency_ms_p50": 22.78
+      "macro_f1": 0.9557422534698584,
+      "recall_sqli": 0.9913333333333333,
+      "recall_xss": 0.9948979591836735,
+      "recall_cmdi": 0.7910447761194029,
+      "recall_pathtraversal": 1.0,
+      "recall_ssti": 0.955,
+      "recall_xxe": 1.0,
+      "attack_macro_recall": 0.9553793447727349,
+      "benign_fpr": 0.028613569321533923,
+      "accuracy": 0.9702998846597463,
+      "selection_score": 0.9571615077118697,
+      "fit_seconds": 225.376,
+      "latency_ms_p50": 35.7
     },
     {
       "model": "Complement Naive Bayes",
-      "macro_f1": 0.8993180878684296,
-      "recall_sqli": 0.9833333333333333,
-      "recall_xss": 0.9965928449744463,
-      "benign_fpr": 0.17070116861435727,
-      "accuracy": 0.9027436984162391,
-      "selection_score": 0.9285741627343351,
-      "fit_seconds": 0.123,
-      "latency_ms_p50": 1.57
-    },
-    {
-      "model": "Calibrated Linear SVM",
-      "macro_f1": 0.9820350894882143,
-      "recall_sqli": 0.9806666666666667,
-      "recall_xss": 0.9863713798977853,
-      "benign_fpr": 0.011268781302170284,
-      "accuracy": 0.985723845639081,
-      "selection_score": 0.9832982759267805,
-      "fit_seconds": 72.363,
-      "latency_ms_p50": 4.78
-    },
-    {
-      "model": "Random Forest",
-      "macro_f1": 0.9907420664274418,
-      "recall_sqli": 0.9853333333333333,
-      "recall_xss": 0.989778534923339,
-      "benign_fpr": 0.0070951585976627716,
-      "accuracy": 0.9899620789649788,
-      "selection_score": 0.9896838910052892,
-      "fit_seconds": 64.968,
-      "latency_ms_p50": 22.73
+      "macro_f1": 0.8056539750454161,
+      "recall_sqli": 0.9966666666666667,
+      "recall_xss": 0.9948979591836735,
+      "recall_cmdi": 0.9079601990049752,
+      "recall_pathtraversal": 0.9933333333333333,
+      "recall_ssti": 1.0,
+      "recall_xxe": 1.0,
+      "attack_macro_recall": 0.9821430263647747,
+      "benign_fpr": 0.28938053097345134,
+      "accuracy": 0.8513552479815456,
+      "selection_score": 0.8667461449712729,
+      "fit_seconds": 0.33,
+      "latency_ms_p50": 2.87
     },
     {
       "model": "Soft Voting (LR+ET)",
-      "macro_f1": 0.9849251857154763,
-      "recall_sqli": 0.9866666666666667,
-      "recall_xss": 0.989778534923339,
-      "benign_fpr": 0.010851419031719533,
-      "accuracy": 0.9884006245817533,
-      "selection_score": 0.9866664912725674,
-      "fit_seconds": 51.593,
-      "latency_ms_p50": 6.84
-    },
-    {
-      "model": "Stacking (LR+ET+CNB)",
-      "macro_f1": 0.9941608140999801,
-      "recall_sqli": 0.986,
-      "recall_xss": 0.9914821124361158,
-      "benign_fpr": 0.00041736227045075126,
-      "accuracy": 0.9939772473789873,
-      "selection_score": 0.9925350933101681,
-      "fit_seconds": 159.837,
-      "latency_ms_p50": 5.05
+      "macro_f1": 0.9659944145976286,
+      "recall_sqli": 0.994,
+      "recall_xss": 0.9914965986394558,
+      "recall_cmdi": 0.8980099502487562,
+      "recall_pathtraversal": 0.9986666666666667,
+      "recall_ssti": 0.97,
+      "recall_xxe": 0.9905660377358491,
+      "attack_macro_recall": 0.9737898755484546,
+      "benign_fpr": 0.023303834808259587,
+      "accuracy": 0.9795271049596309,
+      "selection_score": 0.9701827740373702,
+      "fit_seconds": 230.191,
+      "latency_ms_p50": 13.46
     }
   ]
 }

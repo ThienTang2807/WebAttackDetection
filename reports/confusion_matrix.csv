@@ -1,4 +1,8 @@
-actual,Benign,SQLi,XSS
-Benign,2394,0,1
-SQLi,17,1483,0
-XSS,0,0,588
+actual,Benign,SQLi,XSS,CMDi,PathTraversal,SSTI,XXE
+Benign,3226,16,0,64,4,40,40
+SQLi,13,1484,0,1,0,2,0
+XSS,1,0,584,0,1,1,0
+CMDi,17,0,0,384,1,0,0
+PathTraversal,0,0,0,1,749,0,0
+SSTI,2,1,0,0,0,198,0
+XXE,0,0,0,0,0,0,107
