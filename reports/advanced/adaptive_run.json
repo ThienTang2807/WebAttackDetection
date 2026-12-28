@@ -1,0 +1,68 @@
+{
+  "model_sha256": "d3dd4eecb6860db29a010b1450fb1174f5a2f4f5249a90a4cde01d34d55b7d25",
+  "manifest_sha256": "dca38264d9130a444ee5faa98cfdcc7b970433dd52663de1a3644321ad29933d",
+  "seed": 2026,
+  "svm_sha256": "b666b444a0782871eaf87372fc9807140fe33d11e9cb9db87197a0aec385156a",
+  "policy": {
+    "threshold": 0.8,
+    "svm_weight": 0.65,
+    "min_svm_benign": 0.9
+  },
+  "validation_excluded": 12,
+  "groups": 1818,
+  "folds": [
+    {
+      "held_rows": 1371,
+      "routed": 48,
+      "threshold": 0.8,
+      "svm_weight": 0.65,
+      "min_svm_benign": 0.9
+    },
+    {
+      "held_rows": 1373,
+      "routed": 76,
+      "threshold": 0.8,
+      "svm_weight": 0.65,
+      "min_svm_benign": 0.9
+    },
+    {
+      "held_rows": 1393,
+      "routed": 54,
+      "threshold": 0.7,
+      "svm_weight": 0.5,
+      "min_svm_benign": 0.9
+    },
+    {
+      "held_rows": 1392,
+      "routed": 44,
+      "threshold": 0.8,
+      "svm_weight": 0.65,
+      "min_svm_benign": 0.9
+    },
+    {
+      "held_rows": 1395,
+      "routed": 84,
+      "threshold": 0.8,
+      "svm_weight": 0.65,
+      "min_svm_benign": 0.9
+    }
+  ],
+  "final_svm_calls": 351,
+  "timings": {
+    "Logistic Regression": {
+      "mean_ms": 3.986,
+      "p50_ms": 3.746,
+      "p95_ms": 5.771
+    },
+    "Calibrated Linear SVM": {
+      "mean_ms": 10.332,
+      "p50_ms": 10.144,
+      "p95_ms": 13.681
+    },
+    "Adaptive Ensemble": {
+      "mean_ms": 4.53,
+      "p50_ms": 3.908,
+      "p95_ms": 7.186
+    }
+  }
+}

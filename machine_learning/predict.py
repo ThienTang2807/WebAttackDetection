@@ -30,13 +30,15 @@ def load_model():
     return model
 
 
-def predict(payload: str) -> dict:
+def _validate(payload):
     if not isinstance(payload, str):
         raise TypeError("payload must be a string")
     if not payload.strip():
         raise ValueError("payload must not be empty")
-    model = load_model()
-    probabilities = np.asarray(model.predict_proba([payload])[0], dtype=float)
+
+
+def _result(model, probabilities):
+    probabilities = np.asarray(probabilities, dtype=float)
     if (probabilities.shape != (len(LABELS),) or not np.isfinite(probabilities).all()
             or (probabilities < 0).any() or (probabilities > 1).any()
             or not np.isclose(probabilities.sum(), 1.0)):
@@ -45,8 +47,29 @@ def predict(payload: str) -> dict:
     return {"label": str(model.classes_[index]), "confidence": float(probabilities[index])}
 
 
+def predict(payload: str) -> dict:
+    _validate(payload)
+    model = load_model()
+    return _result(model, model.predict_proba([payload])[0])
+
+
+def predict_adaptive(payload: str, *, details: bool = False) -> dict:
+    """Opt in to the experimental cascade without changing predict() or the WAF."""
+    from machine_learning.adaptive import load_adaptive
+
+    _validate(payload)
+    model = load_adaptive()
+    probabilities, routed = model.predict_with_routing([payload])
+    result = _result(model, probabilities[0])
+    if details:
+        result["used_svm"] = bool(routed[0])
+    return result
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("payload")
+    parser.add_argument("--adaptive", action="store_true", help="Use LR + SVM and display routing")
     args = parser.parse_args()
-    print(json.dumps(predict(args.payload), ensure_ascii=False))
+    result = predict_adaptive(args.payload, details=True) if args.adaptive else predict(args.payload)
+    print(json.dumps(result, ensure_ascii=False))

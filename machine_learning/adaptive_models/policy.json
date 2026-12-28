@@ -1,0 +1,11 @@
+{
+  "model_sha256": "d3dd4eecb6860db29a010b1450fb1174f5a2f4f5249a90a4cde01d34d55b7d25",
+  "manifest_sha256": "dca38264d9130a444ee5faa98cfdcc7b970433dd52663de1a3644321ad29933d",
+  "seed": 2026,
+  "svm_sha256": "b666b444a0782871eaf87372fc9807140fe33d11e9cb9db87197a0aec385156a",
+  "policy": {
+    "threshold": 0.8,
+    "svm_weight": 0.65,
+    "min_svm_benign": 0.9
+  }
+}
