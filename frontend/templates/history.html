@@ -1,20 +1,102 @@
-{% extends "base.html" %}
-{% block body %}
-<h1>Lịch sử và thống kê</h1>
-<p>{% for name, count in stats.items() %}
-<span class="label {{ name }}">{{ name }}: {{ count }}</span>
-{% endfor %}</p>
-<div class="scroll"><table>
-  <tr><th>Thời gian (UTC)</th><th>Payload</th><th>Nhãn</th><th>Tin cậy</th><th>Mức độ</th><th>Rủi ro</th><th>Hành động</th><th>IP nguồn</th><th>Trạng thái</th></tr>
-  {% for r in rows %}
-  <tr><td>{{ r.created_at }}</td><td><code>{{ r.payload }}</code></td>
-    <td>{{ r.label }}</td>
-    <td>{{ "%.1f%%"|format(r.confidence * 100)
-           if r.confidence is not none else "-" }}</td>
-    <td>{{ r.severity or "-" }}</td><td>{{ r.risk_score if r.risk_score is not none else "-" }}</td>
-    <td>{{ r.action or "-" }}</td><td>{{ r.src_ip or "-" }}</td><td>{{ r.alert_status }}</td></tr>
-  {% else %}
-  <tr><td colspan="9">Chưa có dữ liệu.</td></tr>
-  {% endfor %}
-</table></div>
-{% endblock %}
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lịch sử và thống kê — AI-WAF Mini-SOC</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='soc.css') }}">
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="shield-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <h1>AI-WAF Mini-SOC</h1>
+          <span class="brand-sub">Lịch sử &amp; Thống kê phân tích</span>
+        </div>
+      </div>
+
+      <nav class="tabs" aria-label="Điều hướng">
+        <a class="tab-link" href="/">Phân tích</a>
+        <a class="tab-link active" href="/history" aria-current="page">Lịch sử</a>
+      </nav>
+
+      <div class="status-pill"><span class="dot"></span> Local Lab</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- THỐNG KÊ TỔNG QUAN -->
+    <section class="card">
+      <div class="card-header row-between">
+        <div>
+          <h2>Lịch sử và thống kê</h2>
+          <p class="card-desc">Tổng hợp các payload đã được AI-WAF kiểm tra, phân loại và lưu vào cơ sở dữ liệu.</p>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        {% for name, count in stats.items() %}
+        <div class="stat-card stat-{{ name }}">
+          <span class="stat-name">{{ name }}</span>
+          <strong class="stat-value">{{ count }}</strong>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- BẢNG LỊCH SỬ CHI TIẾT -->
+    <section class="card">
+      <div class="card-header row-between">
+        <h3>Chi tiết sự kiện đã ghi nhận</h3>
+        <small class="muted">Tổng số: {{ rows|length }} bản ghi</small>
+      </div>
+
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Thời gian (UTC)</th>
+              <th>Payload</th>
+              <th>Nhãn</th>
+              <th>Tin cậy</th>
+              <th>Mức độ</th>
+              <th>Rủi ro</th>
+              <th>Hành động</th>
+              <th>IP nguồn</th>
+              <th>Trạng thái</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in rows %}
+            <tr>
+              <td class="nowrap">{{ r.created_at }}</td>
+              <td class="payload-cell"><code>{{ r.payload }}</code></td>
+              <td><span class="badge badge-{{ r.label }}">{{ r.label }}</span></td>
+              <td class="nowrap">{{ "%.1f%%"|format(r.confidence * 100) if r.confidence is not none else "-" }}</td>
+              <td class="nowrap">{{ r.severity or "-" }}</td>
+              <td class="nowrap">{{ r.risk_score if r.risk_score is not none else "-" }}</td>
+              <td class="nowrap"><strong class="{{ r.action or '' }}">{{ r.action or "-" }}</strong></td>
+              <td class="nowrap">{{ r.src_ip or "-" }}</td>
+              <td class="nowrap"><span class="status-tag">{{ r.alert_status }}</span></td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="9" class="empty-cell">Chưa có dữ liệu.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

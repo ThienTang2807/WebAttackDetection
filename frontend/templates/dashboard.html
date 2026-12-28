@@ -1,41 +1,169 @@
 <!doctype html>
 <html lang="vi">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf" content="{{ csrf }}">
   <title>AI-WAF Mini-SOC</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='soc.css') }}">
 </head>
 <body>
-<header><h1>AI-WAF Mini-SOC</h1>
-  <nav><button data-tab="play" aria-pressed="true">Playground</button><button data-tab="soc">Giám sát SOC</button><button data-tab="shop">Trang mục tiêu</button></nav>
-</header>
-<div id="toast" role="alert" hidden></div>
-<main>
-<section id="play">
-  <div class="row"><select id="sample"></select><input id="ip" value="203.0.113.10" aria-label="IP nguồn giả lập"><button id="run">Phân tích</button></div>
-  <textarea id="payload" rows="4" maxlength="4096" aria-label="Payload"></textarea>
-  <div id="result" hidden>
-    <p id="verdict"></p><p id="meta"></p>
-    <h2>Các bước giải mã</h2><ol id="trace"></ol>
-    <h2>Bằng chứng trên chuỗi đã chuẩn hóa</h2><pre id="evidence"></pre>
-  </div>
-</section>
-<section id="soc" hidden>
-  <p id="kpi"></p>
-  <div class="grid"><div><canvas id="timeline"></canvas></div><div><canvas id="classes"></canvas></div><div><canvas id="ips"></canvas></div></div>
-  <div class="row"><select id="sev" aria-label="Lọc mức độ"><option value="">Mọi mức độ</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select>
-    <button id="csv">Xuất CSV</button><button id="json">Xuất JSON</button><small>500 sự kiện gần nhất, làm mới mỗi 3 giây</small></div>
-  <div class="scroll"><table><thead><tr><th>Thời gian (UTC)</th><th>IP nguồn</th><th>Endpoint</th><th>Loại</th><th>Mức độ</th><th>Rủi ro</th><th>Hành động</th><th>Payload</th></tr></thead><tbody id="rows"></tbody></table></div>
-</section>
-<section id="shop" hidden>
-  <p>Cửa hàng giả lập. Mọi ô nhập đều đi qua AI-WAF.</p>
-  <div class="row"><input id="q" placeholder="Tìm sản phẩm" aria-label="Tìm sản phẩm"><button id="search">Tìm kiếm</button></div>
-  <div class="row"><input id="user" placeholder="Tài khoản"><input id="pass" type="password" placeholder="Mật khẩu"><button id="signin">Đăng nhập</button></div>
-  <p id="shopout" aria-live="polite"></p>
-</section>
-</main>
-<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
-<script src="{{ url_for('static', filename='soc.js') }}"></script>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="shield-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <h1>AI-WAF Mini-SOC</h1>
+          <span class="brand-sub">Hybrid Detection &amp; Monitoring</span>
+        </div>
+      </div>
+
+      <nav class="tabs" aria-label="Chức năng chính">
+        <button data-tab="play" aria-pressed="true">Playground</button>
+        <button data-tab="soc" aria-pressed="false">Giám sát SOC</button>
+        <button data-tab="shop" aria-pressed="false">Trang mục tiêu</button>
+        <a class="tab-link" href="/history">Lịch sử</a>
+      </nav>
+
+      <div class="status-pill"><span class="dot"></span> Local Lab</div>
+    </div>
+  </header>
+
+  <div id="toast" role="alert" hidden></div>
+
+  <main class="container">
+    <!-- TAB 1: PLAYGROUND -->
+    <section id="play">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Phân tích Payload (Playground)</h2>
+            <p class="card-desc">Chọn mẫu tấn công hoặc nhập URL / chuỗi payload bất kỳ để AI-WAF giải mã và chấm điểm rủi ro.</p>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <select id="sample" aria-label="Chọn mẫu tấn công"></select>
+          <input id="ip" value="203.0.113.10" placeholder="IP nguồn giả lập" aria-label="IP nguồn giả lập">
+          <button id="run" class="btn-primary">Phân tích</button>
+        </div>
+
+        <div class="field">
+          <label for="payload" class="field-label">Nội dung Payload / Request</label>
+          <textarea id="payload" rows="5" maxlength="4096" placeholder="Ví dụ: ' OR 1=1 -- hoặc <script>alert(1)</script>" aria-label="Payload"></textarea>
+        </div>
+      </div>
+
+      <div id="result" class="card result-card" hidden>
+        <div class="verdict-banner">
+          <p id="verdict"></p>
+          <p id="meta" class="meta-text"></p>
+        </div>
+
+        <div class="result-grid">
+          <div class="sub-panel">
+            <h3>Các bước giải mã</h3>
+            <ol id="trace"></ol>
+          </div>
+          <div class="sub-panel">
+            <h3>Bằng chứng trên chuỗi đã chuẩn hóa</h3>
+            <pre id="evidence"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: GIÁM SÁT SOC -->
+    <section id="soc" hidden>
+      <div class="card">
+        <div class="card-header row-between">
+          <div>
+            <h2>Bảng điều khiển Giám sát SOC</h2>
+            <p id="kpi" class="kpi-bar"></p>
+          </div>
+          <div class="row">
+            <select id="sev" aria-label="Lọc mức độ">
+              <option value="">Mọi mức độ</option>
+              <option>Critical</option>
+              <option>High</option>
+              <option>Medium</option>
+              <option>Low</option>
+            </select>
+            <button id="csv">Xuất CSV</button>
+            <button id="json">Xuất JSON</button>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="chart-box"><canvas id="timeline"></canvas></div>
+          <div class="chart-box"><canvas id="classes"></canvas></div>
+          <div class="chart-box"><canvas id="ips"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header row-between">
+          <h3>Sự kiện gần đây</h3>
+          <small class="muted">500 sự kiện gần nhất, làm mới mỗi 3 giây</small>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Thời gian (UTC)</th>
+                <th>IP nguồn</th>
+                <th>Endpoint</th>
+                <th>Loại</th>
+                <th>Mức độ</th>
+                <th>Rủi ro</th>
+                <th>Hành động</th>
+                <th>Payload</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TRANG MỤC TIÊU -->
+    <section id="shop" hidden>
+      <div class="card narrow-card">
+        <div class="card-header">
+          <h2>Trang mục tiêu giả lập</h2>
+          <p class="card-desc">Cửa hàng giả lập. Mọi ô nhập đều đi qua lớp bảo vệ AI-WAF trước khi xử lý.</p>
+        </div>
+
+        <div class="shop-block">
+          <label class="field-label" for="q">Tìm kiếm sản phẩm</label>
+          <div class="row">
+            <input id="q" class="grow" placeholder="Tìm sản phẩm..." aria-label="Tìm sản phẩm">
+            <button id="search" class="btn-primary">Tìm kiếm</button>
+          </div>
+        </div>
+
+        <div class="shop-block">
+          <label class="field-label" for="user">Đăng nhập thử nghiệm</label>
+          <div class="row">
+            <input id="user" class="grow" placeholder="Tài khoản">
+            <input id="pass" class="grow" type="password" placeholder="Mật khẩu">
+            <button id="signin">Đăng nhập</button>
+          </div>
+        </div>
+
+        <p id="shopout" class="shop-output" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
+  <script src="{{ url_for('static', filename='soc.js') }}"></script>
 </body>
 </html>
