@@ -14,6 +14,16 @@ Pipeline tại `machine_learning/models/best_model.pkl` dùng TF-IDF ký tự v�
 Hàm `machine_learning.predict.predict` nhận 7 nhãn, gồm Benign, SQLi, XSS, CMDi, PathTraversal, SSTI và XXE.
 Xem [hướng dẫn bàn giao](machine_learning/README.md) và [kết quả ML 7 nhãn](reports/ML_7_LABELS.md).
 
+**Dữ liệu và cách chia tập.** Tám CSV trong [dataset/raw](dataset/raw) chứa 34.680 mẫu.
+[split_manifest.csv](machine_learning/models/split_manifest.csv) lưu `id`, `label`, `variant_group`
+và `split` để khôi phục 20.807 mẫu train, 6.936 validation và 6.937 test.
+Pipeline biến đổi payload trong bộ nhớ. Ba file rỗng trong `dataset/processed/` đã được bỏ.
+Xem [cách đọc lại từng tập](machine_learning/README.md#khôi-phục-dữ-liệu).
+
+**Bản đánh giá hiện tại.** [Báo cáo 7 nhãn](reports/ML_7_LABELS.md) tách 4 mô hình ở vòng chọn ban đầu
+và 3 thuật toán đối chiếu bổ sung. Model Logistic Regression đã kiểm thử kín có SHA-256 bắt đầu bằng `d3dd4eec`.
+Chạy `python machine_learning/evaluate.py` để tạo lại báo cáo từ các kết quả đã lưu.
+
 Web trên nhánh này gọi `engine/hybrid.py` và vẫn chỉ chọn giữa SQLi và XSS khi phát hiện tấn công.
 Các loại mới có thể bị gán sai nhãn trên web cho đến khi nhóm cập nhật engine, SQLite và SOC.
 Hãy dùng hàm Python khi đánh giá model 7 nhãn. [Báo cáo WAF cũ](reports/ML_REPORT.md) dùng 3 nhãn.
@@ -48,7 +58,7 @@ Chạy `python app.py`, mở http://127.0.0.1:5000 và đăng nhập (tài kho�
 Ba tab: Playground, Giám sát SOC, Trang mục tiêu giả lập.
 
 ```bash
-python testing/full_report.py    # sinh lại reports/ML_REPORT.md
+python testing/full_report.py    # đo hệ thống hiện tại, ghi reports/WAF_CURRENT.md
 python -m pytest testing/test_app.py testing/test_ml.py testing/test_soc.py testing/feature_test.py testing/test_upgrade.py testing/test_dashboard.py
 ```
-Hạn chế đã biết: HTML hợp lệ dễ bị chặn nhầm (xem mục 2 của `reports/ML_REPORT.md`).
+Bản lưu [AI-WAF 3 nhãn](reports/ML_REPORT.md) ghi nhận một số trường hợp HTML hợp lệ bị chặn nhầm.

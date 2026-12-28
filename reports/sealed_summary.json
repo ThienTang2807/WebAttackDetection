@@ -1,0 +1,12 @@
+{
+  "source": "Thống kê tổng hợp do Đức Hoàng cung cấp sau một lần chạy bộ kín",
+  "model_sha256": "d3dd4eecb6860db29a010b1450fb1174f5a2f4f5249a90a4cde01d34d55b7d25",
+  "total": 641,
+  "accuracy": 0.891,
+  "attacks": 439,
+  "false_negative": 38,
+  "benign": 202,
+  "false_positive": 16,
+  "weakest_label": "SQLi",
+  "reported_sqli_rate": 0.765
+}

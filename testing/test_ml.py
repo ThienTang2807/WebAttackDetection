@@ -12,7 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from app import create_app
-from machine_learning.data import LABELS, RAW_FILES, augment_training, check_splits, load_raw, split_data
+from machine_learning.data import (LABELS, RAW_FILES, augment_training, check_splits,
+                                   load_raw, load_saved_splits, split_data)
 from machine_learning.pipeline import ManualFeatures, make_features
 from machine_learning.predict import predict
 from preprocessing.feature_extraction import FEATURE_NAMES, to_vector
@@ -65,11 +66,13 @@ def test_raw_groups_are_disjoint_and_split_reproducible():
         "PathTraversal": 3750, "SSTI": 1002, "XXE": 531,
     }
     assert data.loc[data.label == "XXE", "variant_group"].nunique() == 56
-    first, second = split_data(data), split_data(data)
-    assert sum(map(len, first.values())) == len(data)
-    for name in first:
-        assert set(first[name].label) == set(LABELS)
-        assert first[name].id.tolist() == second[name].id.tolist()
+    metadata, saved = load_saved_splits(ROOT / "machine_learning/models")
+    recreated = split_data(data, metadata["seed"])
+    assert sum(map(len, saved.values())) == len(data)
+    for name in saved:
+        assert set(saved[name].label) == set(LABELS)
+        # Row order affects the deterministic sample used by augmentation.
+        assert saved[name].id.tolist() == recreated[name].id.tolist()
     # split_data also checks group, ID and exact-payload overlaps.
 
 
@@ -155,3 +158,20 @@ def test_sealed_manifest_rejects_unrelated_file_before_prediction():
 
     with pytest.raises(SystemExit, match="manifest"):
         verify_sealed(ROOT / "testing/redteam_cases.csv", [])
+
+
+def test_comparisons_and_sealed_result_are_bound_to_the_frozen_run():
+    from machine_learning.evaluate import load_comparison, sealed_section
+
+    reports = ROOT / "reports"
+    meta = json.loads((ROOT / "machine_learning/models/training_metadata.json").read_text(encoding="utf-8"))
+    scores = load_comparison(reports, meta)
+    assert scores.model.is_unique
+    assert set(scores.loc[scores.phase == "supplement", "model"]) == {
+        "Decision Tree", "Random Forest", "Calibrated Linear SVM"}
+    assert set(scores.loc[scores.phase == "selection", "model"]) == {
+        row["model"] for row in meta["validation_comparison"]}
+    assert sealed_section(reports, meta)
+    assert not sealed_section(reports, {**meta, "model_sha256": "unrelated"})
+    with pytest.raises(ValueError, match="manifest_sha256"):
+        load_comparison(reports, {**meta, "manifest_sha256": "other-split"})
