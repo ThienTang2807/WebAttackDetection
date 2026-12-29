@@ -11,7 +11,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app import create_app  # noqa: E402
 from backend import database, detection  # noqa: E402
 from soc.alert import send_alert  # noqa: E402
-from soc.event_analysis import analyze_history, classify_alert, summarize_events  # noqa: E402
+from soc.event_analysis import (analyze_history, classify_alert, correlate_alerts,
+                                explain_decision, summarize_events)  # noqa: E402
 from soc.logging import record_analysis, update_alert  # noqa: E402
 
 
@@ -108,7 +109,8 @@ def test_summarize_events_derives_legacy_soc_fields():
     assert summary["priorities"] == {
         "HIGH": 1, "NORMAL": 1, "REVIEW": 0, "INFO": 1}
     assert summary["alert_statuses"] == {
-        "open": 2, "reviewed": 0, "resolved": 0, "not_applicable": 1}
+        "open": 2, "reviewed": 0, "resolved": 0,
+        "false_positive": 0, "not_applicable": 1}
     assert [day["date"] for day in summary["daily"]] == [
         "2026-01-02", "2026-01-03"]
 
@@ -167,6 +169,33 @@ def test_alert_status_transitions(database_path):
     assert not update_alert(database_path, event_id, "reviewed")
     benign = database.save(database_path, "y", "Benign", 0.9)
     assert not update_alert(database_path, benign, "resolved")
+
+
+def test_correlate_alerts_uses_5_minute_window_and_source_ip():
+    rows = [
+        {"id": 1, "label": "SQLi", "created_at": "2026-01-02T12:00:00Z",
+         "src_ip": "203.0.113.7", "risk_score": 70, "severity": "High"},
+        {"id": 2, "label": "XSS", "created_at": "2026-01-02T12:04:59Z",
+         "src_ip": "203.0.113.7", "risk_score": 90, "severity": "Critical"},
+        {"id": 3, "label": "SQLi", "created_at": "2026-01-02T12:05:01Z",
+         "src_ip": "203.0.113.7", "risk_score": 50, "severity": "Medium"},
+        {"id": 4, "label": "Benign", "created_at": "2026-01-02T12:00:01Z",
+         "src_ip": "203.0.113.7"},
+    ]
+    incidents = correlate_alerts(rows)
+    assert [incident["event_ids"] for incident in incidents] == [[3], [1, 2]]
+    assert incidents[1]["severity"] == "Critical"
+    assert incidents[1]["ip_basis"] == "src_ip"
+
+    high_confidence = explain_decision(
+        {"action": "Monitored", "detection_source": "ml", "confidence": 1.0,
+         "risk_score": 85, "techniques": []}, block_threshold=0.9649)
+    assert "thiếu dấu hiệu corroboration" in high_confidence
+    assert "Critical" in high_confidence
+    below_threshold = explain_decision(
+        {"action": "Monitored", "confidence": 0.9636, "risk_score": 87},
+        block_threshold=0.9649)
+    assert "thấp hơn ngưỡng chặn" in below_threshold
 
 
 def test_old_database_is_migrated(tmp_path):
