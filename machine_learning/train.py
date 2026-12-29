@@ -70,6 +70,18 @@ def candidates(seed, compare):
     return models
 
 
+def fit_calibrated_svm(estimator, train_set, seed):
+    """Keep the vocabulary, scaler and classifier inside each group calibration fold."""
+    X, y = train_set.payload.to_numpy(), train_set.label.to_numpy()
+    folds = list(StratifiedGroupKFold(n_splits=3, shuffle=True, random_state=seed + 2).split(
+        X, y, train_set.variant_group))
+    calibrated = CalibratedClassifierCV(
+        Pipeline([("features", make_features()), ("classifier", estimator)]),
+        method="sigmoid", cv=folds, n_jobs=1, ensemble=True)
+    calibrated.fit(X, y)
+    return Pipeline([("calibrated", calibrated)])
+
+
 def choose_thresholds(labels, probabilities, classes):
     """Chọn ngưỡng theo ngân sách FPR trên VALIDATION (không nhìn test)."""
     p_attack = 1 - probabilities[:, list(classes).index("Benign")]
@@ -96,15 +108,7 @@ def fit_candidates(train_set, validation, seed, compare, only):
                 estimator.set_params(cv=list(StratifiedGroupKFold(
                     n_splits=3, shuffle=True, random_state=seed + 2).split(X, y, train_set.variant_group)))
             if name == "Calibrated Linear SVM":
-                # Calibrate inside TRAIN only. Fit preprocessing separately in
-                # each fold so vocabulary/scaling never sees calibration rows.
-                folds = list(StratifiedGroupKFold(n_splits=3, shuffle=True, random_state=seed + 2).split(
-                    X, y, train_set.variant_group))
-                calibrated = CalibratedClassifierCV(
-                    Pipeline([("features", make_features()), ("classifier", estimator)]),
-                    method="sigmoid", cv=folds, n_jobs=1, ensemble=True)
-                calibrated.fit(X, y)
-                pipeline = Pipeline([("calibrated", calibrated)])
+                pipeline = fit_calibrated_svm(estimator, train_set, seed)
                 prediction = pipeline.predict(validation.payload)
             else:
                 kwargs = {}

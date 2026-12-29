@@ -3,6 +3,39 @@
 Dùng Python 3.12 từ thư mục gốc của repo. Cài thư viện bằng `python -m pip install -r requirements.txt`.
 Model đã có trong `machine_learning/models/best_model.pkl`.
 
+## Thử Adaptive Ensemble
+
+Nhánh thử nghiệm dùng Logistic Regression đã chốt và một Linear SVM hiệu chỉnh xác suất.
+Đã có sẵn [SVM và cấu hình](adaptive_models/) để nhóm chạy ngay sau khi cài thư viện.
+Hàm `predict()` và web vẫn dùng cấu hình cũ. Để dùng mô hình kết hợp, gọi riêng
+`predict_adaptive()` hoặc thêm cờ `--adaptive`.
+
+```powershell
+python machine_learning/predict.py --adaptive "xin chao"
+python machine_learning/predict.py --adaptive "a/b"
+python -m pytest testing/test_adaptive.py -q
+```
+
+```python
+from machine_learning.predict import predict_adaptive
+
+print(predict_adaptive("xin chao"))
+print(predict_adaptive("xin chao", details=True))
+```
+
+Mặc định hàm trả `label` và `confidence`. Khi bật `details=True`, trường `used_svm`
+cho biết yêu cầu có đi qua SVM hay chỉ qua Logistic Regression. Với bản đi kèm,
+`xin chao` chỉ dùng Logistic Regression và `a/b` dùng thêm SVM.
+Xem [cách chọn ngưỡng và kết quả kiểm tra chéo](../reports/advanced/ADAPTIVE.md).
+
+Để đo lại với SVM đi kèm, chạy `python machine_learning/train_adaptive.py --reuse-svm`.
+Để huấn luyện lại SVM từ tập train, bỏ cờ `--reuse-svm`. Hai lệnh chọn lại quy tắc kết hợp,
+cập nhật `adaptive_models/policy.json` và số liệu CSV, JSON trong `reports/advanced/`.
+Chỉ lệnh huấn luyện lại mới thay `adaptive_models/svm.pkl`. Khởi động lại tiến trình Python
+sau khi thay các file này. Chỉ nạp file pickle từ nguồn tin cậy.
+
+## Dự đoán với model đã chốt
+
 ```python
 from machine_learning.predict import predict
 
