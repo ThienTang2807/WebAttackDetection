@@ -15,7 +15,7 @@ from preprocessing.preprocessing import preprocess
 
 MODEL_DIR = Path(__file__).resolve().parents[1] / "machine_learning" / "models"
 # Cú pháp cần có để "thoát ngữ cảnh". Không có nó và không khớp rule thì ML chỉ được Monitor.
-_SYNTAX = re.compile(r"['\"<>();=`|#]|--|/\*|%[0-9a-fA-F]{2}")
+_SYNTAX = re.compile(r"['\"<>();=`|#]|--|/\*|%[0-9a-fA-F]{2}|\.\.[/\\]|\{\{|\{%|&&")
 # Khai báo DTD của XML: '...">' + '<doc>' ở đây không phải thoát thuộc tính HTML.
 _XML_DTD = re.compile(r"<!ENTITY\b|<!DOCTYPE\b[^>\[]{0,200}?(?:\b(?:SYSTEM|PUBLIC)\b|\[)", re.I)
 
