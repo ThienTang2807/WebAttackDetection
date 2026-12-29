@@ -1,4 +1,6 @@
-# Báo cáo bàn giao Machine Learning — Bảo Quốc
+# Bản lưu Machine Learning 3 nhãn · Bảo Quốc
+
+> **Bản cũ v1** chỉ đánh giá Benign, SQLi và XSS. Xem [báo cáo 7 nhãn hiện tại](ML_7_LABELS.md).
 
 ## Kết quả bàn giao
 

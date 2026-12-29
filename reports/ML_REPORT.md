@@ -1,4 +1,7 @@
-# Báo cáo đánh giá AI-WAF
+# Bản lưu AI-WAF 3 nhãn (Benign, SQLi, XSS)
+
+> **Báo cáo cũ.** Số liệu bên dưới thuộc phiên bản 3 nhãn với 4.483 mẫu test.
+> Khi chấm phiên bản 7 nhãn, xem [ML_7_LABELS.md](ML_7_LABELS.md) và [bảng so sánh trên validation](model_comparison.csv).
 
 Sinh bởi `testing/full_report.py`. Python 3.12.3, Linux.
 

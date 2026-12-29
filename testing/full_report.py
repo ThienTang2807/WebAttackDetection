@@ -1,4 +1,4 @@
-"""Sinh reports/ML_REPORT.md từ số đo thật.  python testing/full_report.py"""
+"""Sinh reports/WAF_CURRENT.md từ số đo hệ thống hiện tại."""
 import json
 import logging
 import platform
@@ -141,7 +141,7 @@ def main():
             "- Chịu tải dùng máy chủ phát triển Werkzeug, client và server chung tiến trình; không phải năng lực production."])),
     ]
     head = f"# Báo cáo đánh giá AI-WAF\n\nSinh bởi `testing/full_report.py`. Python {platform.python_version()}, {platform.system()}.\n"
-    (ROOT / "reports/ML_REPORT.md").write_text(
+    (ROOT / "reports/WAF_CURRENT.md").write_text(
         head + "".join(f"\n## {title}\n\n{text}\n" for title, text in sections), encoding="utf-8")
 
 
