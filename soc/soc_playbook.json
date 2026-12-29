@@ -1,102 +1,139 @@
 {
   "SQLi": {
+    "name": "SQL Injection",
+    "summary": "Chuỗi có cú pháp nhằm thay đổi câu lệnh SQL của ứng dụng.",
     "cwe": "CWE-89",
     "mitre": [
       {
         "id": "T1190",
-        "name": "Exploit Public-Facing Application"
+        "name": "Exploit Public-Facing Application",
+        "tactic": "Initial Access",
+        "url": "https://attack.mitre.org/techniques/T1190/"
       }
     ],
     "steps": [
-      "Kiểm tra log ứng dụng và máy chủ quanh thời điểm cảnh báo để biết request có tác động thật hay không.",
-      "Rà câu truy vấn của endpoint; dùng prepared statement, không nối chuỗi.",
-      "Giảm quyền tài khoản database; nếu có dấu hiệu lộ dữ liệu, đổi mật khẩu/khóa liên quan và báo cáo."
+      "Hay báo nhầm: Câu có dấu nháy hoặc từ khóa SQL, ví dụ tên O'Neil hay câu hỏi về lệnh SELECT.",
+      "Kiểm tra: Xem endpoint này có truy vấn cơ sở dữ liệu không.",
+      "Kiểm tra: Tìm lỗi SQL hoặc truy vấn chậm bất thường trong log ứng dụng cùng thời điểm.",
+      "Kiểm tra: Xem cùng IP có thử nhiều biến thể liên tiếp không.",
+      "Xử lý: Nếu yêu cầu không bị chặn: báo quản trị cơ sở dữ liệu kiểm tra truy vấn đã chạy.",
+      "Xử lý: Nếu có dấu hiệu đọc được dữ liệu: đổi mật khẩu tài khoản cơ sở dữ liệu của ứng dụng.",
+      "Cách vá: Dùng truy vấn tham số hóa, cấp quyền tối thiểu cho tài khoản cơ sở dữ liệu."
     ]
   },
   "XSS": {
+    "name": "Cross-Site Scripting",
+    "summary": "Chuỗi có mã script nhằm chạy trên trình duyệt của người dùng khác.",
     "cwe": "CWE-79",
     "mitre": [
       {
-        "id": "T1190",
-        "name": "Exploit Public-Facing Application"
-      },
-      {
-        "id": "T1059.007",
-        "name": "Command and Scripting Interpreter: JavaScript"
+        "id": "T1189",
+        "name": "Drive-by Compromise",
+        "tactic": "Initial Access",
+        "url": "https://attack.mitre.org/techniques/T1189/"
       }
     ],
     "steps": [
-      "Kiểm tra log ứng dụng và máy chủ quanh thời điểm cảnh báo để biết request có tác động thật hay không.",
-      "Escape đầu ra theo ngữ cảnh (HTML, thuộc tính, JavaScript) và bật Content-Security-Policy.",
-      "Nếu payload đã được lưu và hiển thị cho người khác: gỡ nội dung, thu hồi phiên bị ảnh hưởng."
+      "Hay báo nhầm: HTML hợp lệ như thẻ img, thẻ script tải file nội bộ, hoặc câu \"JavaScript: ngôn ngữ của web\".",
+      "Kiểm tra: Xem dữ liệu này có được lưu và hiển thị lại cho người khác không.",
+      "Kiểm tra: Mở nguồn trang (view source) xem ký tự < và > đã được mã hóa chưa. Không mở payload trực tiếp trên trình duyệt.",
+      "Kiểm tra: Xem chuỗi có đọc cookie hoặc gửi dữ liệu ra tên miền khác không.",
+      "Xử lý: Nếu payload đã được lưu: ẩn hoặc xóa nội dung đó.",
+      "Xử lý: Nếu nghi cookie bị lộ: hủy phiên đăng nhập của người dùng bị ảnh hưởng.",
+      "Cách vá: Mã hóa đầu ra theo ngữ cảnh, bật Content-Security-Policy, đặt cờ HttpOnly cho cookie phiên.",
+      "Mã MITRE liên quan: T1059.007 Command and Scripting Interpreter: JavaScript, khi mã JavaScript chạy trên trình duyệt nạn nhân; T1539 Steal Web Session Cookie, khi chuỗi có đọc document.cookie."
     ]
   },
   "CMDi": {
+    "name": "OS Command Injection",
+    "summary": "Chuỗi nối thêm lệnh hệ điều hành vào dữ liệu đầu vào.",
     "cwe": "CWE-78",
     "mitre": [
       {
         "id": "T1190",
-        "name": "Exploit Public-Facing Application"
-      },
-      {
-        "id": "T1059",
-        "name": "Command and Scripting Interpreter"
+        "name": "Exploit Public-Facing Application",
+        "tactic": "Initial Access",
+        "url": "https://attack.mitre.org/techniques/T1190/"
       }
     ],
     "steps": [
-      "Kiểm tra log ứng dụng và máy chủ quanh thời điểm cảnh báo để biết request có tác động thật hay không.",
-      "Không gọi shell với dữ liệu người dùng; dùng danh sách tham số và allowlist.",
-      "Nếu lệnh đã chạy: cô lập máy, kiểm tra tiến trình, tài khoản mới, kết nối ra ngoài và đổi bí mật."
+      "Hay báo nhầm: Câu hỏi hoặc tài liệu nhắc tới lệnh Linux.",
+      "Kiểm tra: Xem endpoint này có gọi lệnh hệ thống không, ví dụ chức năng ping.",
+      "Kiểm tra: Kiểm tra tiến trình lạ do tài khoản chạy web tạo ra cùng thời điểm.",
+      "Kiểm tra: Kiểm tra kết nối ra ngoài bất thường từ máy chủ.",
+      "Xử lý: Nếu có dấu hiệu lệnh đã chạy: cô lập máy chủ và giữ nguyên log để điều tra.",
+      "Xử lý: Đổi các khóa và mật khẩu lưu trên máy chủ đó.",
+      "Cách vá: Không ghép dữ liệu người dùng vào lệnh. Gọi chương trình bằng danh sách tham số và chỉ nhận giá trị trong danh sách cho phép.",
+      "Mã MITRE liên quan: T1059 Command and Scripting Interpreter, khi lệnh hệ điều hành được thực thi."
     ]
   },
   "PathTraversal": {
+    "name": "Path Traversal",
+    "summary": "Chuỗi tìm cách đọc file nằm ngoài thư mục cho phép.",
     "cwe": "CWE-22",
     "mitre": [
       {
         "id": "T1190",
-        "name": "Exploit Public-Facing Application"
-      },
-      {
-        "id": "T1083",
-        "name": "File and Directory Discovery"
+        "name": "Exploit Public-Facing Application",
+        "tactic": "Initial Access",
+        "url": "https://attack.mitre.org/techniques/T1190/"
       }
     ],
     "steps": [
-      "Kiểm tra log ứng dụng và máy chủ quanh thời điểm cảnh báo để biết request có tác động thật hay không.",
-      "Chuẩn hóa đường dẫn và bắt buộc nằm trong thư mục cho phép; ưu tiên tra file theo ID.",
-      "Nếu file đã bị đọc: xác định file nào, đổi mật khẩu/khóa có trong đó."
+      "Hay báo nhầm: Đường dẫn tương đối tới ảnh, hoặc câu văn có nhắc /etc/hosts.",
+      "Kiểm tra: Xem endpoint này có đọc file theo tên người dùng gửi không.",
+      "Kiểm tra: Kiểm tra mã trả về và kích thước phản hồi. Mã 200 kèm nội dung lạ là dấu hiệu xấu.",
+      "Kiểm tra: Xác định file bị nhắm tới có chứa thông tin nhạy cảm không.",
+      "Xử lý: Nếu file đã bị đọc: coi mọi bí mật trong file đó là đã lộ và thay mới.",
+      "Xử lý: Tạm tắt chức năng tải file cho tới khi vá xong.",
+      "Cách vá: Chuẩn hóa đường dẫn rồi kiểm tra còn nằm trong thư mục gốc. Tốt hơn là dùng mã file thay cho tên file.",
+      "Mã MITRE liên quan: T1005 Data from Local System, khi file trên máy chủ bị đọc."
     ]
   },
   "SSTI": {
+    "name": "Server-Side Template Injection",
+    "summary": "Chuỗi chèn biểu thức vào khuôn mẫu trang phía máy chủ.",
     "cwe": "CWE-1336",
     "mitre": [
       {
         "id": "T1190",
-        "name": "Exploit Public-Facing Application"
-      },
-      {
-        "id": "T1059",
-        "name": "Command and Scripting Interpreter"
+        "name": "Exploit Public-Facing Application",
+        "tactic": "Initial Access",
+        "url": "https://attack.mitre.org/techniques/T1190/"
       }
     ],
     "steps": [
-      "Kiểm tra log ứng dụng và máy chủ quanh thời điểm cảnh báo để biết request có tác động thật hay không.",
-      "Không ghép dữ liệu người dùng vào mã template; chỉ truyền dưới dạng biến. Dùng sandbox nếu buộc phải cho sửa template.",
-      "Nếu biểu thức được tính (ví dụ 7*7 trả về 49): coi như có nguy cơ thực thi mã, cô lập và đổi bí mật."
+      "Hay báo nhầm: Mẫu email có biến giữ chỗ như {{ ten_khach }}.",
+      "Kiểm tra: Xem phản hồi có trả về kết quả tính không, ví dụ {{7*7}} thành 49.",
+      "Kiểm tra: Xem dữ liệu người dùng có được ghép vào mã nguồn khuôn mẫu không.",
+      "Kiểm tra: Xem chuỗi có truy cập đối tượng nội bộ như config hoặc __class__ không.",
+      "Xử lý: Nếu biểu thức đã được tính: xử lý như khả năng bị chạy lệnh, cô lập ứng dụng.",
+      "Xử lý: Đổi SECRET_KEY nếu nghi cấu hình ứng dụng đã lộ.",
+      "Cách vá: Không dựng khuôn mẫu từ dữ liệu người dùng. Chỉ truyền dữ liệu qua biến của khuôn mẫu.",
+      "Mã MITRE liên quan: T1059 Command and Scripting Interpreter, khi biểu thức dẫn tới chạy lệnh."
     ]
   },
   "XXE": {
+    "name": "XML External Entity",
+    "summary": "XML khai báo thực thể ngoài để đọc file hoặc gọi địa chỉ khác.",
     "cwe": "CWE-611",
     "mitre": [
       {
         "id": "T1190",
-        "name": "Exploit Public-Facing Application"
+        "name": "Exploit Public-Facing Application",
+        "tactic": "Initial Access",
+        "url": "https://attack.mitre.org/techniques/T1190/"
       }
     ],
     "steps": [
-      "Kiểm tra log ứng dụng và máy chủ quanh thời điểm cảnh báo để biết request có tác động thật hay không.",
-      "Tắt DTD và external entity trong trình phân tích XML.",
-      "Kiểm tra request đi ra bất thường (SSRF) và file cục bộ có thể đã bị đọc."
+      "Hay báo nhầm: XML hoặc SVG hợp lệ có DOCTYPE thông thường.",
+      "Kiểm tra: Xem endpoint này có đọc XML không.",
+      "Kiểm tra: Xem thực thể trỏ tới file nội bộ hay địa chỉ mạng nào.",
+      "Kiểm tra: Kiểm tra kết nối ra ngoài từ máy chủ cùng thời điểm.",
+      "Xử lý: Nếu file nội bộ đã bị đọc: thay các bí mật trong file đó.",
+      "Xử lý: Chặn máy chủ ứng dụng kết nối tới địa chỉ không cần thiết.",
+      "Cách vá: Tắt DTD và thực thể ngoài trong bộ đọc XML.",
+      "Mã MITRE liên quan: T1005 Data from Local System, khi thực thể trỏ tới file trên máy chủ."
     ]
   }
 }
