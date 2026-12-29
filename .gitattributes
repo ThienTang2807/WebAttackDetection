@@ -1,0 +1,4 @@
+dataset/raw/*.csv text eol=lf
+testing/redteam_cases.csv text eol=lf
+machine_learning/models/split_manifest.csv -text
+*.pkl binary

@@ -1,0 +1,210 @@
+{
+  "seed": 2026,
+  "commits": {
+    "HttpParamsDataset": "926670a710283f87c05b554680facf3f9530548c",
+    "PayloadsAllTheThings": "22a2a5f0a3016efd5ecf83d77512d5db2d01ce0a",
+    "SecLists": "d3d6b5508b08e469e2e59560e6251b9f0fbf10f3",
+    "libinjection": "40946c5c6a0800a6d6c77d829635e66a6353a934"
+  },
+  "train": {
+    "SQLi": {
+      "total": 7500,
+      "variant_groups": 2064,
+      "source": {
+        "HttpParamsDataset": 6506,
+        "PayloadsAllTheThings": 821,
+        "SecLists": 173
+      },
+      "sample_type": {
+        "boolean_based": 1656,
+        "comment_truncation": 119,
+        "error_based": 1499,
+        "other": 146,
+        "stacked_queries": 697,
+        "time_based": 1688,
+        "union_based": 1695
+      },
+      "input_form": {
+        "payload": 6000,
+        "url": 1500
+      },
+      "encoding": {
+        "js": 1,
+        "none": 5992,
+        "url": 1507
+      }
+    },
+    "XSS": {
+      "total": 2936,
+      "variant_groups": 1560,
+      "source": {
+        "HttpParamsDataset": 623,
+        "PayloadsAllTheThings": 1375,
+        "SecLists": 938
+      },
+      "sample_type": {
+        "event_handler": 721,
+        "html_tag": 345,
+        "js_context": 109,
+        "script_tag": 862,
+        "uri_scheme": 899
+      },
+      "input_form": {
+        "payload": 2345,
+        "url": 591
+      },
+      "encoding": {
+        "html": 278,
+        "html+js": 4,
+        "js": 248,
+        "none": 1687,
+        "url": 699,
+        "url+html": 11,
+        "url+html+js": 7,
+        "url+js": 2
+      }
+    },
+    "Benign": {
+      "total": 11978,
+      "variant_groups": 3178,
+      "source": {
+        "HttpParamsDataset": 3797,
+        "lab_generated": 8181
+      },
+      "sample_type": {
+        "form_value": 3797,
+        "markup_mention": 597,
+        "quoted_text": 1582,
+        "review_sentence": 1375,
+        "search_text": 423,
+        "special_chars": 1165,
+        "sql_keyword_text": 542,
+        "sql_like_sentence": 1399,
+        "technical_value": 422,
+        "web_keyword_text": 676
+      },
+      "input_form": {
+        "payload": 9583,
+        "url": 2395
+      },
+      "encoding": {
+        "none": 9820,
+        "url": 2158
+      }
+    }
+  },
+  "test": {
+    "SQLi": {
+      "total": 312,
+      "variant_groups": 299,
+      "source": {
+        "libinjection": 300,
+        "redteam_manual": 12
+      },
+      "sample_type": {
+        "boolean_based": 55,
+        "case_variation": 1,
+        "comment_truncation": 17,
+        "double_url_encoding": 1,
+        "error_based": 11,
+        "full_url": 1,
+        "inline_comment": 1,
+        "mixed_evasion": 1,
+        "operator_variation": 2,
+        "order_by_injection": 1,
+        "other": 55,
+        "short_payload": 1,
+        "stacked_queries": 54,
+        "time_based": 55,
+        "union_based": 54,
+        "url_encoding": 1,
+        "whitespace_variation": 1
+      },
+      "input_form": {
+        "payload": 310,
+        "url": 2
+      },
+      "encoding": {
+        "none": 167,
+        "url": 145
+      }
+    },
+    "XSS": {
+      "total": 312,
+      "variant_groups": 306,
+      "source": {
+        "libinjection": 300,
+        "redteam_manual": 12
+      },
+      "sample_type": {
+        "attribute_breakout": 1,
+        "case_variation": 1,
+        "dom_fragment": 1,
+        "double_url_encoding": 1,
+        "event_handler": 77,
+        "full_url": 1,
+        "html_entity": 2,
+        "html_tag": 68,
+        "js_context": 4,
+        "js_escape": 1,
+        "markdown_link": 1,
+        "script_tag": 76,
+        "uncommon_tag": 1,
+        "uri_scheme": 76,
+        "url_encoding": 1
+      },
+      "input_form": {
+        "payload": 310,
+        "url": 2
+      },
+      "encoding": {
+        "html": 15,
+        "js": 1,
+        "none": 218,
+        "url": 74,
+        "url+html": 3,
+        "url+js": 1
+      }
+    },
+    "Benign": {
+      "total": 318,
+      "variant_groups": 318,
+      "source": {
+        "libinjection": 300,
+        "redteam_manual": 18
+      },
+      "sample_type": {
+        "false_positive_corpus": 300,
+        "full_url": 2,
+        "json": 1,
+        "special_chars": 5,
+        "sql_keywords": 5,
+        "url_encoding": 1,
+        "web_keywords": 4
+      },
+      "input_form": {
+        "payload": 307,
+        "url": 11
+      },
+      "encoding": {
+        "html": 1,
+        "none": 257,
+        "url": 60
+      }
+    }
+  },
+  "filter": {
+    "bỏ: cùng chuỗi nhưng khác nhãn": 0,
+    "bỏ: dòng chú thích": 29,
+    "bỏ: giống email, số định danh hoặc số thẻ": 4995,
+    "bỏ: không đủ dấu hiệu để gán nhãn": 1069,
+    "bỏ: quá dài hoặc có byte NUL": 2,
+    "bỏ: trùng tuyệt đối (SQLi)": 184,
+    "bỏ: trùng tuyệt đối (XSS)": 2031,
+    "test Benign: loại vì trùng nhóm với tập huấn luyện": 0,
+    "test SQLi: bỏ vì không đủ dấu hiệu": 0,
+    "test SQLi: loại vì trùng nhóm với tập huấn luyện": 51,
+    "test XSS: bỏ vì không đủ dấu hiệu": 75,
+    "test XSS: loại vì trùng nhóm với tập huấn luyện": 639
+  }
+}

@@ -1,0 +1,12 @@
+expected_label,sample_type,outcome,count
+Benign,false_positive_corpus,false_positive,21
+Benign,full_url,false_positive,1
+Benign,sql_keywords,false_positive,1
+Benign,web_keywords,false_positive,1
+SQLi,boolean_based,false_negative,22
+SQLi,comment_truncation,false_negative,7
+SQLi,operator_variation,false_negative,1
+SQLi,other,false_negative,27
+SQLi,short_payload,false_negative,1
+SQLi,stacked_queries,false_negative,12
+XSS,html_tag,false_negative,1

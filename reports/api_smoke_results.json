@@ -1,0 +1,144 @@
+[
+  {
+    "payload": "xin chao",
+    "expected": "Benign",
+    "http_status": 200,
+    "action": "Allowed",
+    "confidence": 0.9921,
+    "decoding_layers": [],
+    "detection_source": "ml",
+    "explanation_time_ms": 0.01,
+    "feature_contributions": [],
+    "highlighted_tokens": [],
+    "inference_time_ms": 7.73,
+    "label": "Benign",
+    "matched_techniques": [],
+    "normalized_payload": "xin chao",
+    "obfuscation_depth": 0,
+    "request_id": "cdc64f7f1f9c48bd8e1404b5994468e0",
+    "risk_breakdown": {
+      "corroboration": 0.0,
+      "detection": 0.7,
+      "impact": 0.0,
+      "obfuscation": 0.0
+    },
+    "risk_score": 1,
+    "severity": "Low"
+  },
+  {
+    "payload": "' OR 1=1--",
+    "expected": "SQLi",
+    "http_status": 200,
+    "action": "Blocked",
+    "confidence": null,
+    "decoding_layers": [],
+    "detection_source": "rule",
+    "explanation_time_ms": 25.22,
+    "feature_contributions": [],
+    "highlighted_tokens": [
+      {
+        "end": 8,
+        "source": "rule:S002",
+        "start": 0,
+        "token": "' OR 1=1",
+        "weight": 1.0
+      },
+      {
+        "end": 8,
+        "source": "rule:S103",
+        "start": 2,
+        "token": "OR 1=1",
+        "weight": 1.0
+      },
+      {
+        "end": 7,
+        "source": "ml_sufficiency",
+        "start": 2,
+        "token": "OR 1=",
+        "weight": 0.9985
+      },
+      {
+        "end": 10,
+        "source": "ml_sufficiency",
+        "start": 7,
+        "token": "1--",
+        "weight": 0.9921
+      }
+    ],
+    "inference_time_ms": 0.06,
+    "label": "SQLi",
+    "matched_techniques": [
+      "Tautology",
+      "Boolean-based"
+    ],
+    "normalized_payload": "' OR 1=1--",
+    "obfuscation_depth": 0,
+    "request_id": "ea8b189bfeb542c4ad1fc47461949335",
+    "risk_breakdown": {
+      "corroboration": 0.0,
+      "detection": 68.0,
+      "impact": 0.0,
+      "obfuscation": 0.0
+    },
+    "risk_score": 68,
+    "severity": "High"
+  },
+  {
+    "payload": "<script>alert(1)</script>",
+    "expected": "XSS",
+    "http_status": 200,
+    "action": "Blocked",
+    "confidence": null,
+    "decoding_layers": [],
+    "detection_source": "rule",
+    "explanation_time_ms": 23.26,
+    "feature_contributions": [],
+    "highlighted_tokens": [
+      {
+        "end": 8,
+        "source": "rule:X001",
+        "start": 0,
+        "token": "<script>",
+        "weight": 1.0
+      },
+      {
+        "end": 14,
+        "source": "rule:X103",
+        "start": 8,
+        "token": "alert(",
+        "weight": 1.0
+      },
+      {
+        "end": 13,
+        "source": "ml_sufficiency",
+        "start": 0,
+        "token": "<script>alert",
+        "weight": 0.9979
+      },
+      {
+        "end": 24,
+        "source": "ml_sufficiency",
+        "start": 14,
+        "token": "1)</script",
+        "weight": 0.9961
+      }
+    ],
+    "inference_time_ms": 0.06,
+    "label": "XSS",
+    "matched_techniques": [
+      "Script Tag Injection",
+      "Dialog Probe"
+    ],
+    "normalized_payload": "<script>alert(1)</script>",
+    "obfuscation_depth": 0,
+    "request_id": "f79feb53342441098faeef0103434abf",
+    "risk_breakdown": {
+      "corroboration": 0.0,
+      "detection": 68.0,
+      "impact": 0.0,
+      "obfuscation": 0.0
+    },
+    "risk_score": 68,
+    "severity": "High"
+  }
+]

@@ -1,0 +1,7 @@
+{
+  "baseline_validation_score": 0.9895963551014932,
+  "candidate_validation_score": 0.9915019876944811,
+  "promoted": true,
+  "decision_basis": "Validation only. Neither test nor Red Team metrics used in this comparison.",
+  "development_note": "URL augmentation proposed after reviewing initial Red Team failures. Subsequent Red Team runs are regression checks, not a new blind evaluation."
+}
