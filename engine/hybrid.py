@@ -16,6 +16,8 @@ from preprocessing.preprocessing import preprocess
 MODEL_DIR = Path(__file__).resolve().parents[1] / "machine_learning" / "models"
 # Cú pháp cần có để "thoát ngữ cảnh". Không có nó và không khớp rule thì ML chỉ được Monitor.
 _SYNTAX = re.compile(r"['\"<>();=`|#]|--|/\*|%[0-9a-fA-F]{2}")
+# Khai báo DTD của XML: '...">' + '<doc>' ở đây không phải thoát thuộc tính HTML.
+_XML_DTD = re.compile(r"<!ENTITY\b|<!DOCTYPE\b[^>\[]{0,200}?(?:\b(?:SYSTEM|PUBLIC)\b|\[)", re.I)
 
 
 @lru_cache(maxsize=1)
@@ -47,12 +49,21 @@ def load_config() -> dict:
     return config
 
 
-def _ml(payload: str) -> tuple[float, str]:
+def _ml(payload: str) -> dict[str, float]:
+    """Xác suất của toàn bộ nhãn mà model hỗ trợ (7 nhãn với model hiện tại)."""
     model = load_model()
     with threadpool_limits(limits=1):
         probabilities = dict(zip(model.classes_, model.predict_proba([payload])[0]))
-    kind = max(("SQLi", "XSS"), key=lambda name: probabilities[name])
-    return float(1.0 - probabilities["Benign"]), kind
+    return {str(name): float(value) for name, value in probabilities.items()}
+
+
+def _attack_label(probabilities: dict[str, float], strong: list, hits: list) -> str:
+    """Rule mạnh quyết định loại; còn lại theo model (rule yếu chỉ dùng khi model nghiêng về Benign)."""
+    if strong:
+        return strong[0].rule.category
+    if hits and max(probabilities, key=probabilities.get) == "Benign":
+        return hits[0].rule.category
+    return max((name for name in probabilities if name != "Benign"), key=probabilities.get)
 
 
 def analyze(payload: str, *, fast_path: bool = True, with_explanation: bool = True) -> dict:
@@ -62,7 +73,7 @@ def analyze(payload: str, *, fast_path: bool = True, with_explanation: bool = Tr
     whitelisted = rules.is_whitelisted(payload)
     hits = [] if whitelisted else rules.scan(pre.text, pre.squashed)
     strong = [h for h in hits if h.rule.level == "strong"]
-    p_attack, kind = None, None
+    p_attack, probabilities = None, None
 
     if whitelisted:
         action, source = "Allowed", "whitelist"
@@ -71,7 +82,8 @@ def analyze(payload: str, *, fast_path: bool = True, with_explanation: bool = Tr
     elif strong and fast_path:
         action, source = "Blocked", "rule"
     else:
-        p_attack, kind = _ml(payload)
+        probabilities = _ml(payload)
+        p_attack = 1.0 - probabilities["Benign"]
         source = "hybrid" if hits else "ml"
         corroborated = bool(hits) or bool(_SYNTAX.search(pre.text))
         if strong or (p_attack >= config["block_threshold"] and corroborated):
@@ -83,11 +95,19 @@ def analyze(payload: str, *, fast_path: bool = True, with_explanation: bool = Tr
 
     if action == "Allowed":
         label, hits = "Benign", []
-        confidence = 1.0 if p_attack is None else 1.0 - p_attack
+        confidence = 1.0 if probabilities is None else probabilities["Benign"]
     else:
-        ranked = strong or hits
-        label = ranked[0].rule.category if ranked else (kind or "SQLi")
-        confidence = p_attack  # None khi chặn bằng rule: không bịa xác suất
+        # Chặn vì vượt giới hạn giải mã: vẫn hỏi model để đặt nhãn, nhưng không báo xác suất.
+        naming, naming_hits = strong, hits
+        if _XML_DTD.search(pre.text) and all(h.rule.rule_id == "X004" for h in strong):
+            # Vẫn chặn/giữ kỹ thuật khớp, nhưng để model đặt tên (thường là XXE).
+            naming, naming_hits = [], [h for h in hits if h.rule.rule_id != "X004"]
+        if naming:
+            label = naming[0].rule.category
+        else:
+            label = _attack_label(probabilities or _ml(payload), [], naming_hits)
+        # Xác suất của đúng nhãn hiển thị; None khi chặn bằng rule: không bịa xác suất.
+        confidence = None if probabilities is None else probabilities[label]
     # Điểm rủi ro của request được cho qua không được cộng phần thưởng từ rule.
     risk_score, breakdown = risk.score(p_attack, hits, pre.depth)
     if pre.truncated:
@@ -107,6 +127,7 @@ def analyze(payload: str, *, fast_path: bool = True, with_explanation: bool = Tr
     return {
         "label": label,
         "confidence": None if confidence is None else round(float(confidence), 4),
+        "attack_probability": None if p_attack is None else round(float(p_attack), 4),
         "action": action,
         "detection_source": source,
         "risk_score": risk_score,

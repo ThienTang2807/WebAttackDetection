@@ -5,9 +5,9 @@
 Request -> Rate limit -> Auth -> Validate
    -> Anti-Evasion (giải mã đệ quy <= 8 lớp, chuẩn hóa comment)
    -> Whitelist hẹp -> Signature mạnh --(khớp)--> Block (fast path)
-                              \--> Stacking(LR + Extra Trees + CNB -> LR)
+                              \--> Logistic Regression 7 nhãn
    -> Policy Allow/Monitor/Block -> Risk score -> XAI
-   -> SQLite + JSON Lines + CEF export -> Analyst (JWT: xem, reviewed, resolved)
+   -> SQLite + JSON Lines + CEF export -> Analyst (xem, reviewed, resolved, false_positive)
 ```
 ## Cấu trúc thư mục
 ```
@@ -59,7 +59,11 @@ Toàn bộ test giữ riêng: macro-F1 0,9940 -> 0,9966; FPR 0,71% -> 0,04% (mod
 - *Dùng WAF này thay ModSecurity được không?* Chưa; đây là lớp bổ sung, vá lỗ hổng vẫn cần
   prepared statement và output encoding.
 
-## Việc nên làm tiếp để lên điểm
+## Hướng phát triển
 1. Thu thập bộ Benign thật (log tìm kiếm, form tiếng Việt) và train lại: đây là việc giá trị nhất.
 2. Người ngoài nhóm viết bộ kiểm thử mù mới; so sánh với ModSecurity CRS trên cùng bộ.
 3. Ablation: bỏ từng nhóm (rule, TF-IDF, đặc trưng thủ công, augmentation).
+4. Adaptive Ensemble (LR + Linear SVM hiệu chỉnh): hiện là **thử nghiệm**, web không dùng. Trên validation,
+   kiểm tra chéo cho Macro F1 96,35% -> 96,66%, nhưng số liệu mang tính thăm dò. Model chính vẫn là
+   Logistic Regression (`d3dd4eec`) vì kết quả bộ kín chỉ áp dụng cho LR. Cần đánh giá độc lập trước khi
+   thay model. Chi tiết: [ADAPTIVE.md](../reports/advanced/ADAPTIVE.md).
