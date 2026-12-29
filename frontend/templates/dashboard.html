@@ -108,6 +108,51 @@
         </div>
       </div>
 
+      <div id="detail" class="card" hidden>
+        <div class="card-header row-between">
+          <div>
+            <h3 id="d-title"></h3>
+            <p id="d-meta" class="meta-text"></p>
+          </div>
+          <button id="d-close">Đóng</button>
+        </div>
+        <p id="d-reason"></p>
+        <div class="result-grid">
+          <div class="sub-panel">
+            <h3>Trace giải mã</h3>
+            <ol id="d-trace" class="trace"></ol>
+          </div>
+          <div class="sub-panel">
+            <h3>Hướng xử lý</h3>
+            <p id="d-mitre" class="muted"></p>
+            <ol id="d-steps"></ol>
+          </div>
+        </div>
+        <div id="d-actions" class="row">
+          <button data-status="reviewed">Đã xem</button>
+          <button data-status="resolved">Đã xử lý</button>
+          <button data-status="false_positive">Báo nhầm</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header row-between">
+          <h3>Nhóm cảnh báo (cùng IP, 5 phút)</h3>
+          <small class="muted">Chỉ hỗ trợ triage: IP nguồn có thể do client tự khai</small>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Incident</th><th>IP</th><th>Bắt đầu</th><th>Cuối</th><th>Số cảnh báo</th>
+                <th>Mức độ</th><th>Rủi ro cao nhất</th><th>Loại</th><th>Sự kiện</th>
+              </tr>
+            </thead>
+            <tbody id="incidents"></tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="card">
         <div class="card-header row-between">
           <h3>Sự kiện gần đây</h3>
@@ -125,6 +170,8 @@
                 <th>Rủi ro</th>
                 <th>Hành động</th>
                 <th>Payload</th>
+                <th>Trạng thái</th>
+                <th></th>
               </tr>
             </thead>
             <tbody id="rows"></tbody>

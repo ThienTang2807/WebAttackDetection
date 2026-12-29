@@ -43,7 +43,7 @@ def process(payload: str, declared: Any = None,
     context = events.request_context(declared, request.remote_addr or "",
                                      request.headers.get("User-Agent", ""))
     meta = {**context,
-            **{k: result.get(k) for k in ("action", "severity", "risk_score",
+            **{k: result.get(k) for k in ("action", "severity", "risk_score", "attack_probability",
                                           "detection_source", "obfuscation_depth")},
             "techniques": result.get("matched_techniques", []),
             "inference_ms": result.get("inference_time_ms")}

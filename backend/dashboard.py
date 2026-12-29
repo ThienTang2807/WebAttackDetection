@@ -1,12 +1,16 @@
 """API cho Mini-SOC (xác thực bằng session + CSRF) và trang mục tiêu giả lập."""
 import secrets
 
-from flask import Blueprint, current_app, jsonify, request
+from flask import Blueprint, current_app, jsonify, request, session
 
 from backend import database, detection
 from backend.routes import csrf_token, needs_login, process, validate
+from engine import hybrid
 from preprocessing.preprocessing import decoding_trace
 from security.ratelimit import rate_limit
+from soc.event_analysis import correlate_alerts, explain_decision
+from soc.logging import update_alert
+from soc.playbook import get_playbook
 
 ui = Blueprint("ui", __name__, url_prefix="/ui")
 PRODUCTS = ("Laptop Dell", "Chuột Logitech", "Bàn phím cơ", "Màn hình 24 inch", "Tai nghe Sony")
@@ -49,6 +53,33 @@ def analyze():
 @ui.get("/events")
 def events():
     return jsonify(events=database.history(current_app.config["DATABASE"], limit=500))
+
+
+@ui.get("/events/<int:event_id>")
+def event_detail(event_id: int):
+    event = database.get_event(current_app.config["DATABASE"], event_id)
+    if event is None:
+        return jsonify(error="Không tìm thấy sự kiện."), 404
+    threshold = hybrid.load_config()["block_threshold"]
+    return jsonify(event=event, reason=explain_decision(event, threshold),
+                   trace=decoding_trace(event["payload"]),
+                   playbook=get_playbook(event["label"]))
+
+
+@ui.get("/incidents")
+def incidents():
+    rows = database.history(current_app.config["DATABASE"], limit=500)
+    return jsonify(incidents=[{k: v for k, v in incident.items() if k != "events"}
+                              for incident in correlate_alerts(rows)[:50]])
+
+
+@ui.post("/events/<int:event_id>/status")
+def event_status(event_id: int):
+    status = body().get("alert_status")
+    if status not in tuple(database.TRANSITIONS) or not update_alert(
+            current_app.config["DATABASE"], event_id, status, session.get("analyst")):
+        return jsonify(error="Không thể chuyển trạng thái."), 409
+    return jsonify(event_id=event_id, alert_status=status)
 
 
 @ui.post("/shop/<action>")

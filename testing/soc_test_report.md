@@ -31,3 +31,9 @@ Kiểm thử SOC bao gồm phân loại ưu tiên, ghi sự kiện, redaction, a
 - Engine web hiện chỉ phát nhãn Benign, SQLi, XSS; CMDi, PathTraversal, SSTI và XXE chưa được tích hợp vào detector.
 - `src_ip` do request khai báo có thể không đáng tin; kiểm tra `peer_ip` và log hạ tầng trước khi quy kết.
 - Test lab không chứng minh alert tới SIEM, hiệu năng production, redaction tổng quát hoặc độ chính xác trên traffic thật.
+
+## Cập nhật sau tích hợp
+
+Các mục "Cần tích hợp" và giới hạn 3 nhãn ở trên đã được xử lý: web dùng đủ 7 nhãn, chi tiết cảnh báo nối
+`explain_decision`/`correlate_alerts`, có trạng thái `false_positive`. Số liệu chạy phía trên là của lần chạy trước.
+Playbook trong repo là bản soạn tạm, chờ đối chiếu với file của nhóm. Policy chặn chưa đổi.

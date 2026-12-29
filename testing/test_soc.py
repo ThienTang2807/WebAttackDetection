@@ -105,7 +105,8 @@ def test_summarize_events_derives_legacy_soc_fields():
     ])
 
     assert summary["total"] == 3
-    assert summary["labels"] == {"Benign": 1, "SQLi": 1, "XSS": 1}
+    assert summary["labels"] == {"Benign": 1, "SQLi": 1, "XSS": 1, "CMDi": 0,
+                                 "PathTraversal": 0, "SSTI": 0, "XXE": 0}
     assert summary["priorities"] == {
         "HIGH": 1, "NORMAL": 1, "REVIEW": 0, "INFO": 1}
     assert summary["alert_statuses"] == {

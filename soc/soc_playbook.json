@@ -1,0 +1,102 @@
+{
+  "SQLi": {
+    "cwe": "CWE-89",
+    "mitre": [
+      {
+        "id": "T1190",
+        "name": "Exploit Public-Facing Application"
+      }
+    ],
+    "steps": [
+      "Kiểm tra log ứng dụng và máy chủ quanh thời điểm cảnh báo để biết request có tác động thật hay không.",
+      "Rà câu truy vấn của endpoint; dùng prepared statement, không nối chuỗi.",
+      "Giảm quyền tài khoản database; nếu có dấu hiệu lộ dữ liệu, đổi mật khẩu/khóa liên quan và báo cáo."
+    ]
+  },
+  "XSS": {
+    "cwe": "CWE-79",
+    "mitre": [
+      {
+        "id": "T1190",
+        "name": "Exploit Public-Facing Application"
+      },
+      {
+        "id": "T1059.007",
+        "name": "Command and Scripting Interpreter: JavaScript"
+      }
+    ],
+    "steps": [
+      "Kiểm tra log ứng dụng và máy chủ quanh thời điểm cảnh báo để biết request có tác động thật hay không.",
+      "Escape đầu ra theo ngữ cảnh (HTML, thuộc tính, JavaScript) và bật Content-Security-Policy.",
+      "Nếu payload đã được lưu và hiển thị cho người khác: gỡ nội dung, thu hồi phiên bị ảnh hưởng."
+    ]
+  },
+  "CMDi": {
+    "cwe": "CWE-78",
+    "mitre": [
+      {
+        "id": "T1190",
+        "name": "Exploit Public-Facing Application"
+      },
+      {
+        "id": "T1059",
+        "name": "Command and Scripting Interpreter"
+      }
+    ],
+    "steps": [
+      "Kiểm tra log ứng dụng và máy chủ quanh thời điểm cảnh báo để biết request có tác động thật hay không.",
+      "Không gọi shell với dữ liệu người dùng; dùng danh sách tham số và allowlist.",
+      "Nếu lệnh đã chạy: cô lập máy, kiểm tra tiến trình, tài khoản mới, kết nối ra ngoài và đổi bí mật."
+    ]
+  },
+  "PathTraversal": {
+    "cwe": "CWE-22",
+    "mitre": [
+      {
+        "id": "T1190",
+        "name": "Exploit Public-Facing Application"
+      },
+      {
+        "id": "T1083",
+        "name": "File and Directory Discovery"
+      }
+    ],
+    "steps": [
+      "Kiểm tra log ứng dụng và máy chủ quanh thời điểm cảnh báo để biết request có tác động thật hay không.",
+      "Chuẩn hóa đường dẫn và bắt buộc nằm trong thư mục cho phép; ưu tiên tra file theo ID.",
+      "Nếu file đã bị đọc: xác định file nào, đổi mật khẩu/khóa có trong đó."
+    ]
+  },
+  "SSTI": {
+    "cwe": "CWE-1336",
+    "mitre": [
+      {
+        "id": "T1190",
+        "name": "Exploit Public-Facing Application"
+      },
+      {
+        "id": "T1059",
+        "name": "Command and Scripting Interpreter"
+      }
+    ],
+    "steps": [
+      "Kiểm tra log ứng dụng và máy chủ quanh thời điểm cảnh báo để biết request có tác động thật hay không.",
+      "Không ghép dữ liệu người dùng vào mã template; chỉ truyền dưới dạng biến. Dùng sandbox nếu buộc phải cho sửa template.",
+      "Nếu biểu thức được tính (ví dụ 7*7 trả về 49): coi như có nguy cơ thực thi mã, cô lập và đổi bí mật."
+    ]
+  },
+  "XXE": {
+    "cwe": "CWE-611",
+    "mitre": [
+      {
+        "id": "T1190",
+        "name": "Exploit Public-Facing Application"
+      }
+    ],
+    "steps": [
+      "Kiểm tra log ứng dụng và máy chủ quanh thời điểm cảnh báo để biết request có tác động thật hay không.",
+      "Tắt DTD và external entity trong trình phân tích XML.",
+      "Kiểm tra request đi ra bất thường (SSRF) và file cục bộ có thể đã bị đọc."
+    ]
+  }
+}

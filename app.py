@@ -1,4 +1,4 @@
-"""Điểm khởi chạy ứng dụng phát hiện SQLi/XSS."""
+"""Điểm khởi chạy ứng dụng phát hiện tấn công Web (7 nhãn)."""
 import logging
 import os
 import secrets

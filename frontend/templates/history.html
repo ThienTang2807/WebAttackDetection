@@ -73,6 +73,7 @@
               <th>Hành động</th>
               <th>IP nguồn</th>
               <th>Trạng thái</th>
+              <th></th>
             </tr>
           </thead>
           <tbody>
@@ -86,11 +87,12 @@
               <td class="nowrap">{{ r.risk_score if r.risk_score is not none else "-" }}</td>
               <td class="nowrap"><strong class="{{ r.action or '' }}">{{ r.action or "-" }}</strong></td>
               <td class="nowrap">{{ r.src_ip or "-" }}</td>
-              <td class="nowrap"><span class="status-tag">{{ r.alert_status }}</span></td>
+              <td class="nowrap"><span class="status-tag">{{ {"open": "Đang mở", "reviewed": "Đã xem", "resolved": "Đã xử lý", "false_positive": "Báo nhầm", "not_applicable": "Không áp dụng"}.get(r.alert_status, r.alert_status) }}</span></td>
+              <td class="nowrap"><a class="tab-link" href="/?event={{ r.id }}">Chi tiết</a></td>
             </tr>
             {% else %}
             <tr>
-              <td colspan="9" class="empty-cell">Chưa có dữ liệu.</td>
+              <td colspan="10" class="empty-cell">Chưa có dữ liệu.</td>
             </tr>
             {% endfor %}
           </tbody>

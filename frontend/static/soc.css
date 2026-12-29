@@ -519,3 +519,21 @@ tbody tr:hover {
   color: var(--muted);
   padding: 2rem 1rem;
 }
+
+/* CHI TIẾT CẢNH BÁO & 7 NHÃN */
+.btn-small { padding: 0.2rem 0.55rem; font-size: 0.8rem; margin: 0 0.25rem 0.25rem 0; }
+button:disabled { opacity: 0.4; cursor: default; }
+.trace { padding-left: 1.2rem; overflow-wrap: anywhere; }
+#d-actions { margin-top: 1rem; }
+.stat-CMDi { border-left-color: rgb(181, 140, 255); }
+.stat-CMDi .stat-value { color: rgb(181, 140, 255); }
+.badge-CMDi { background: rgba(181, 140, 255, 0.14); color: rgb(181, 140, 255); border-color: rgba(181, 140, 255, 0.35); }
+.stat-PathTraversal { border-left-color: rgb(77, 163, 255); }
+.stat-PathTraversal .stat-value { color: rgb(77, 163, 255); }
+.badge-PathTraversal { background: rgba(77, 163, 255, 0.14); color: rgb(77, 163, 255); border-color: rgba(77, 163, 255, 0.35); }
+.stat-SSTI { border-left-color: rgb(255, 143, 208); }
+.stat-SSTI .stat-value { color: rgb(255, 143, 208); }
+.badge-SSTI { background: rgba(255, 143, 208, 0.14); color: rgb(255, 143, 208); border-color: rgba(255, 143, 208, 0.35); }
+.stat-XXE { border-left-color: rgb(201, 214, 90); }
+.stat-XXE .stat-value { color: rgb(201, 214, 90); }
+.badge-XXE { background: rgba(201, 214, 90, 0.14); color: rgb(201, 214, 90); border-color: rgba(201, 214, 90, 0.35); }

@@ -4,7 +4,7 @@ from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from typing import Any, Iterable
 
-LABELS = {"Benign", "SQLi", "XSS"}
+LABELS = ("Benign", "SQLi", "XSS", "CMDi", "PathTraversal", "SSTI", "XXE")
 
 
 def classify_alert(label: str, confidence: float | None) -> dict[str, Any]:
@@ -53,14 +53,13 @@ def summarize_events(events: Iterable[dict[str, Any]]) -> dict[str, Any]:
         by_day[day][row.get("label", "")] += 1
     return {
         "total": len(rows),
-        "labels": {name: labels[name] for name in ("Benign", "SQLi", "XSS")},
+        "labels": {name: labels[name] for name in LABELS},
         "priorities": {name: priorities[name]
                        for name in ("HIGH", "NORMAL", "REVIEW", "INFO")},
         "alert_statuses": {name: states[name]
                            for name in ("open", "reviewed", "resolved",
                                         "false_positive", "not_applicable")},
-        "daily": [{"date": day, "Benign": counts["Benign"],
-                   "SQLi": counts["SQLi"], "XSS": counts["XSS"],
+        "daily": [{"date": day, **{name: counts[name] for name in LABELS},
                    "total": sum(counts.values())}
                   for day, counts in sorted(by_day.items())[-14:]],
     }
@@ -71,7 +70,11 @@ def explain_decision(event: dict[str, Any],
     """Explain the stored WAF action without treating risk as probability."""
     action = event.get("action") or "Unknown"
     source = event.get("detection_source") or "unknown"
-    confidence = event.get("confidence")
+    # Ngưỡng chặn so với P(tấn công) = 1 - P(Benign). Bản ghi cũ chỉ có confidence,
+    # khi đó chính là P(tấn công).
+    probability = event.get("attack_probability")
+    if probability is None:
+        probability = event.get("confidence")
     score = event.get("risk_score")
     techniques = event.get("techniques") or []
 
@@ -85,17 +88,17 @@ def explain_decision(event: dict[str, Any],
         return f"Đã chặn vì khớp dấu hiệu rule: {matched}."
     if action == "Blocked" and source == "evasion_limit":
         return "Đã chặn vì payload vượt giới hạn giải mã/chuẩn hóa an toàn."
-    if action == "Blocked" and source == "hybrid":
+    if action == "Blocked" and source in ("hybrid", "ml"):
         return "Đã chặn theo hybrid policy vì rule mạnh hoặc model đạt ngưỡng chặn cùng dấu hiệu corroboration."
     if action == "Blocked":
         return "Đã chặn theo quyết định của bộ phát hiện; kiểm tra payload chuẩn hóa và log endpoint để xác nhận tác động."
     if action == "Monitored":
-        if (isinstance(confidence, (int, float)) and block_threshold is not None
-                and confidence >= block_threshold):
-            reason = (f"Confidence model {confidence:.4f} đã đạt ngưỡng chặn "
+        known = isinstance(probability, (int, float)) and block_threshold is not None
+        if known and probability >= block_threshold:
+            reason = (f"Xác suất tấn công của model {probability:.4f} đã đạt ngưỡng chặn "
                       f"{block_threshold:.4f} nhưng thiếu dấu hiệu corroboration đủ mạnh.")
-        elif isinstance(confidence, (int, float)) and block_threshold is not None:
-            reason = (f"Confidence model {confidence:.4f} thấp hơn ngưỡng chặn "
+        elif known:
+            reason = (f"Xác suất tấn công của model {probability:.4f} thấp hơn ngưỡng chặn "
                       f"{block_threshold:.4f}; tín hiệu đủ mức theo dõi nhưng chưa đủ điều kiện chặn.")
         else:
             reason = "Tín hiệu vượt ngưỡng theo dõi nhưng chưa đủ dữ liệu để xác định điều kiện chặn."

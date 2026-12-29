@@ -1,4 +1,4 @@
-"""Phát cảnh báo có cấu trúc khi mô hình dự đoán SQLi hoặc XSS."""
+"""Phát cảnh báo có cấu trúc khi mô hình dự đoán một trong 6 loại tấn công."""
 import json
 import logging
 

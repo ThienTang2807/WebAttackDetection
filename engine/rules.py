@@ -13,7 +13,7 @@ from dataclasses import dataclass
 @dataclass(frozen=True)
 class Rule:
     rule_id: str
-    category: str   # SQLi | XSS
+    category: str   # SQLi | XSS (rule hiện chỉ phủ hai loại này)
     technique: str
     level: str      # strong | weak
     pattern: re.Pattern
