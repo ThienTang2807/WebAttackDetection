@@ -42,8 +42,8 @@ Rule mạnh quyết định loại; riêng XML có DTD chỉ khớp X004 thì mo
 
 `priority` sắp thứ tự xem xét, không phải xác suất thiệt hại. `severity` là điểm triage heuristic trong `engine/risk.py`; `action` trong `engine/hybrid.py` phụ thuộc rule, block threshold và corroboration. Do đó Critical không tự đồng nghĩa với Blocked.
 
-Theo `engine_config.json`, `block_threshold=0.9649`. `{{7*7}}`: nhãn SSTI, risk 85/Critical, action Monitored
-vì không khớp rule và không có ký tự corroboration.
+Theo `engine_config.json`, `block_threshold=0.9649`. `{{7*7}}` được phân loại SSTI với confidence 0.9999,
+risk 85/Critical và action Blocked. Dấu `{{` hiện được tính là syntax corroboration trong `engine/hybrid.py`.
 
 Red team 942 ca có 9 ca Critical/Monitored với xác suất tấn công dưới 0.9649: RT-00071 (0.9636), RT-00189 (0.9542),
 RT-00234 (0.9616), RT-00251 (0.9367), RT-00259 (0.9604), RT-00260 (0.9602), RT-00279 (0.9595), RT-00395 (0.9630),
